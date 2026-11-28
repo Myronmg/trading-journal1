@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lernzettel</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lernzettel"><meta name="theme-color" content="#0b0b0c"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#0b0b0c;--card:#1a1a1d;--card2:#222226;--line:#2a2a2e;--t:#f2f2f2;--m:#9a9aa2;--a:#e0b13a;--g:#4cc38a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;background:var(--bg);color:var(--t);font:15px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;max-width:640px;
+  padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{font-size:26px;margin:4px 0 2px}
+.sub{color:var(--m);font-size:13px;margin:0 0 14px;font-variant-numeric:tabular-nums}
+input[type=search]{width:100%;background:var(--card);border:1px solid var(--line);color:var(--t);border-radius:10px;padding:11px 12px;font-size:16px;margin-bottom:16px;-webkit-appearance:none}
+input:focus{outline:none;border-color:var(--a)}
+button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fach{background:var(--card);border-radius:14px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:116px}
+.fach.leer{background:transparent;border:1px dashed var(--line)}
+.fach .top{display:flex;justify-content:space-between;align-items:center}
+.code{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--a)}
+.n{font-size:12px;color:var(--m);font-variant-numeric:tabular-nums}
+.fach .name{font-size:17px;font-weight:600}
+.fach .abi{font-size:12px;color:var(--m);font-variant-numeric:tabular-nums}
+.bar{height:5px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:auto}
+.bar i{display:block;height:100%;background:var(--g)}
+.back{color:var(--a);font-size:15px;font-weight:600;margin-bottom:12px;display:inline-block}
+.head{margin-bottom:16px}
+.head h2{font-size:24px;margin:2px 0 4px}
+.head .info{color:var(--m);font-size:13px;font-variant-numeric:tabular-nums}
+h3{font-size:12px;color:var(--m);text-transform:uppercase;letter-spacing:.08em;margin:20px 0 8px;font-weight:600}
+.item{display:flex;align-items:stretch;background:var(--card);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.item a{flex:1;min-width:0;color:var(--t);text-decoration:none;padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.item a:active{background:var(--card2)}
+.item .t{font-weight:600;font-size:15.5px}
+.item .d{font-size:13px;color:var(--m)}
+.item .meta{font-size:12px;color:var(--m);font-variant-numeric:tabular-nums}
+.item .meta b{color:var(--a);font-weight:600}
+.item.done .t::before{content:"✓ ";color:var(--g)}
+.chk{width:58px;flex:none;border-left:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;color:var(--m)}
+.chk span{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent}
+.item.done .chk span{background:var(--g);border-color:var(--g);color:#0b0b0c}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:16px;color:var(--m);font-size:14px}
+.foot{margin-top:26px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.btn{border:1px solid var(--line);color:var(--m);border-radius:8px;padding:9px 12px;font-size:14px}
+.foot small{color:var(--m);font-size:12px}
+</style></head><body>
+<h1>Lernzettel</h1>
+<p class="sub" id="sum"></p>
+<input type="search" id="q" placeholder="Suchen, z. B. Leasing, Stack, Hume" aria-label="Suchen">
+<div id="main"></div>
+<div class="foot">
+  <button class="btn" id="off" type="button">Alle PDFs offline speichern</button>
+  <small id="offs">Danach gehen die Lernzettel auch ohne Internet.</small>
+</div>
+<script>
+const FAECHER=[
+ {k:"bwl",n:"BWL/VWL",c:"BWL",abi:"2027-04-23"},
+ {k:"inf",n:"Informatik",c:"INF",abi:"2027-04-20"},
+ {k:"eng",n:"Englisch",c:"ENG",abi:"2027-04-30"},
+ {k:"mat",n:"Mathematik",c:"MAT",abi:"2027-05-05"},
+ {k:"spo",n:"Sport",c:"SPO",pr:"Abi mündlich + praktisch"},
+ {k:"eth",n:"Ethik",c:"ETH"},
+ {k:"bio",n:"Biologie",c:"BIO"},
+ {k:"deu",n:"Deutsch",c:"DEU"},
+ {k:"ges",n:"Geschichte",c:"GES"},
+ {k:"abi",n:"Abi-Planung",c:"ABI"}
+];
+const ARTEN=["Lernzettel","Übungen","Trainer","Checkliste","Plan"];
+// Neue Lernzettel: PDF in den Ordner pdfs/ legen und hier eine Zeile ergänzen.
+const ZETTEL=[
+ {id:"bwl10",f:"bwl",a:"Lernzettel",t:"Darlehen, Leasing & Innenfinanzierung",d:"BPE 10.1–10.3: Darlehen, Tilgungspläne, Effektivzins, Leasing, Abschreibungsgegenwerte, Rückstellungen",s:7,dt:"2026-11-23",u:"pdfs/bwl-bpe10-darlehen-leasing.pdf"},
+ {id:"bwl11",f:"bwl",a:"Lernzettel",t:"Die Aktiengesellschaft (AG)",d:"BPE 11.1–11.3: Merkmale, Kapital, Haftung, Organe, Aktionäre",s:6,dt:"2026-11-23",u:"pdfs/bwl-bpe11-ag.pdf"},
+ {id:"bwl111",f:"bwl",a:"Lernzettel",t:"Die AG einfach erklärt",d:"BPE 11.1 als kurzer Einstieg",s:2,dt:"2026-11-23",u:"pdfs/bwl-bpe11-1-ag-einfach.pdf"},
+ {id:"vwl18",f:"bwl",a:"Lernzettel",t:"Geldpolitik I + II",d:"BPE 18: EZB, Geldmengen, Geldschöpfung, VPI, Inflation, Tender, Fazilitäten, Grenzen",s:9,dt:"2026-11-24",u:"pdfs/vwl-bpe18-geldpolitik.pdf"},
+ {id:"bwlcl",f:"bwl",a:"Checkliste",t:"BWL/VWL Abi-Themen",d:"Alle BPE aus dem Bildungsplan zum Abhaken",s:3,dt:"2026-11-23",u:"pdfs/bwl-checkliste.pdf"},
+ {id:"infds",f:"inf",a:"Lernzettel",t:"Datenstrukturen",d:"Grundlagen, Arrays, verkettete Listen, Stack, Queue, Suchen & Sortieren, Bäume",s:11,dt:"2026-11-28",u:"pdfs/inf-datenstrukturen.pdf"},
+ {id:"infue",f:"inf",a:"Übungen",t:"Übungsaufgaben Datenstrukturen",d:"18 Aufgaben im Klausurstil mit Lösungen",s:7,dt:"2026-11-28",u:"pdfs/inf-uebungen-datenstrukturen.pdf"},
+ {id:"infcl",f:"inf",a:"Checkliste",t:"Informatik Abi-Themen",d:"Bildungsplan J1 und J2 zum Abhaken",s:2,dt:"2026-11-23",u:"pdfs/inf-checkliste.pdf"},
+ {id:"ethl",f:"eth",a:"Lernzettel",t:"Willensfreiheit – zum Verstehen",d:"Erklärt das Glossar mit Beispielen, Vierfeldertafel, Hume, Dilemma",s:4,dt:"2026-11-28",u:"pdfs/ethik-willensfreiheit-verstehen.pdf"},
+ {id:"ethk",f:"eth",a:"Lernzettel",t:"Willensfreiheit – Kurzfassung",d:"Glossar zum Auswendiglernen auf 3 Seiten",s:3,dt:"2026-11-28",u:"pdfs/ethik-willensfreiheit-kurz.pdf"},
+ {id:"etha",f:"eth",a:"Lernzettel",t:"Willensfreiheit – ausführlich",d:"Mit Musterlösung der Probeklausur und Selbsttest",s:10,dt:"2026-11-28",u:"pdfs/ethik-willensfreiheit-ausfuehrlich.pdf"},
+ {id:"etht",f:"eth",a:"Trainer",t:"Ethik-Lerntrainer",d:"Interaktiv die Begriffe zur Willensfreiheit üben",dt:"2026-11-28",u:"../ethik/",app:1},
+ {id:"abitp",f:"abi",a:"Plan",t:"Abi-Trainingsplan 2027",d:"Lernplan ab 26.12. mit Wiederholungen nach 1 Tag, 1 Woche, 1 Monat",s:20,dt:"2026-11-24",u:"pdfs/abi-trainingsplan-2027.pdf"},
+ {id:"abicl",f:"abi",a:"Checkliste",t:"Abi-Checklisten aller Prüfungsfächer",d:"Mathe, Englisch, Sport und mehr nach Bildungsplan",s:10,dt:"2026-11-23",u:"pdfs/abi-checklisten-alle-faecher.pdf"},
+ {id:"abirech",f:"abi",a:"Trainer",t:"Abi-Rechner",d:"Deinen Schnitt ausrechnen",dt:"2026-11-17",u:"../abi/",app:1}
+];
+const FM=Object.fromEntries(FAECHER.map(f=>[f.k,f]));
+let done={};try{done=JSON.parse(localStorage.getItem("lz-done")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("lz-done",JSON.stringify(done))}catch(e){}}
+let q="",cur="";
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function days(iso){return Math.ceil((new Date(iso+"T08:00:00")-new Date())/864e5)}
+function fd(iso){const[y,m,d]=iso.split("-");return d+"."+m+"."+y}
+function abiTxt(f){if(f.abi){const d=days(f.abi);return "Abi "+fd(f.abi)+(d>0?" · noch "+d+" Tage":"")}return f.pr||""}
+function pdfs(list){return list.filter(z=>!z.app)}
+function readHash(){const h=location.hash.slice(1);cur=FM[h]?h:""}
+window.addEventListener("hashchange",()=>{readHash();render();scrollTo(0,0)});
+
+function item(z,showF){
+  const w=el("div","item"+(done[z.id]?" done":""));
+  const a=el("a");a.href=z.u;if(!z.app){a.target="_blank";a.rel="noopener"}
+  a.append(el("span","t",z.t));if(z.d)a.append(el("span","d",z.d));
+  const m=el("span","meta");
+  if(showF){const b=el("b",null,FM[z.f].n+" · ");m.append(b)}
+  m.append(z.app?"App öffnen":(z.s+" Seiten · "+fd(z.dt)));a.append(m);w.append(a);
+  if(!z.app){
+    const c=el("button","chk");c.type="button";c.setAttribute("aria-label","Als gelernt markieren");
+    c.setAttribute("aria-pressed",String(!!done[z.id]));c.append(el("span",null,"✓"),document.createTextNode(done[z.id]?"gelernt":"gelernt?"));
+    c.onclick=()=>{if(done[z.id])delete done[z.id];else done[z.id]=1;save();render()};
+    w.append(c);
+  }
+  return w;
+}
+function bar(list){const p=pdfs(list);const b=el("div","bar");const i=el("i");i.style.width=(p.length?Math.round(p.filter(z=>done[z.id]).length/p.length*100):0)+"%";b.append(i);return b}
+
+function home(main){
+  const g=el("div","grid");
+  FAECHER.forEach(f=>{
+    const l=ZETTEL.filter(z=>z.f===f.k);
+    const c=el("button","fach"+(l.length?"":" leer"));c.type="button";
+    const top=el("div","top");top.append(el("span","code",f.c),el("span","n",l.length?pdfs(l).filter(z=>done[z.id]).length+"/"+pdfs(l).length:"leer"));
+    c.append(top,el("div","name",f.n),el("div","abi",abiTxt(f)));
+    if(pdfs(l).length)c.append(bar(l));
+    c.onclick=()=>{location.hash=f.k};
+    g.append(c);
+  });
+  main.append(g);
+}
+function fach(main){
+  const f=FM[cur],l=ZETTEL.filter(z=>z.f===f.k);
+  const b=el("button","back","‹ Alle Fächer");b.type="button";b.onclick=()=>{location.hash=""};main.append(b);
+  const h=el("div","head");h.append(el("div","code",f.c),el("h2",null,f.n));
+  const p=pdfs(l);h.append(el("div","info",[abiTxt(f),p.length?p.filter(z=>done[z.id]).length+" von "+p.length+" gelernt":""].filter(Boolean).join(" · ")));
+  if(p.length)h.append(bar(l));main.append(h);
+  if(!l.length){main.append(el("div","empty","Noch keine Lernzettel. Schick sie Claude, dann kommen sie hier rein."));return}
+  ARTEN.forEach(a=>{const g=l.filter(z=>z.a===a).sort((x,y)=>y.dt.localeCompare(x.dt));if(!g.length)return;
+    main.append(el("h3",null,(a==="Trainer"?"Apps":a==="Checkliste"?"Checklisten":a==="Plan"?"Pläne":a)+" · "+g.length));g.forEach(z=>main.append(item(z,false)))});
+}
+function search(main){
+  const w=q.toLowerCase().split(/\s+/);
+  const r=ZETTEL.filter(z=>{const h=[z.t,z.d,z.a,FM[z.f].n].join(" ").toLowerCase();return w.every(x=>h.includes(x))});
+  main.append(el("h3",null,r.length+" Treffer"));
+  if(!r.length)main.append(el("div","empty","Nichts gefunden. Probier ein anderes Stichwort."));
+  r.forEach(z=>main.append(item(z,true)));
+}
+function render(){
+  const p=pdfs(ZETTEL);$("sum").textContent=p.length+" Lernzettel · "+new Set(ZETTEL.map(z=>z.f)).size+" Fächer · "+p.filter(z=>done[z.id]).length+" gelernt";
+  const main=$("main");main.replaceChildren();
+  if(q)search(main);else if(cur)fach(main);else home(main);
+}
+$("q").addEventListener("input",e=>{q=e.target.value.trim();render()});
+$("off").onclick=async()=>{
+  const s=$("offs");
+  if(!("caches" in window)){s.textContent="Dein Browser kann nichts offline speichern.";return}
+  s.textContent="Wird gespeichert …";
+  try{const c=await caches.open("lernzettel-pdfs");await c.addAll(pdfs(ZETTEL).map(z=>z.u));s.textContent="Fertig: Alle "+pdfs(ZETTEL).length+" PDFs gehen jetzt auch offline."}
+  catch(e){s.textContent="Hat nicht geklappt. Prüfe dein Internet und versuch es nochmal."}
+};
+readHash();render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body></html>
