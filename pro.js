@@ -122,7 +122,7 @@ return l.trim()?'<div style="margin:5px 0">'+l+'</div>':'';
 function viewCoach(){
 const C=P().coach,err=/⚠/.test(PS.msg);
 const ranges=[['w0','Diese Woche'],['w1','Letzte Woche'],['30','30 Tage'],['all','Alles']];
-let h='<div class="sechead" style="margin:6px 2px 12px"><span class="sec">06 // KI-Coach</span><span class="sec">Claude</span></div>'+
+let h='<div class="sechead" style="margin:6px 2px 12px"><span class="sec">KI-Coach</span><span class="sec">Claude</span></div>'+
 '<div class="card" style="margin-bottom:10px">'+
 '<div class="sm muted" style="line-height:1.6;margin-bottom:12px">Claude geht deine Trades, Notizen, Tags, Zeiten und Gebühren durch, sagt dir welche Strategie am besten lief und gibt dir 3 Regeln für nächste Woche.</div>'+
 '<div class="seg" style="margin-bottom:10px">'+ranges.map(r=>'<button data-kc="range" data-v="'+r[0]+'" class="'+(PS.cr===r[0]?'on':'')+'">'+r[1]+'</button>').join('')+'</div>'+

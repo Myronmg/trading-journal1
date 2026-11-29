@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Journal">
-<meta name="theme-color" content="#050A0B">
+<meta name="theme-color" content="#0A0A0B">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
@@ -124,6 +124,17 @@ border:1px solid var(--border);backdrop-filter:blur(12px);-webkit-backdrop-filte
 .chip{font-size:11px;padding:4px 9px;border-radius:99px;border:1px solid var(--border);color:var(--muted);background:transparent;display:inline-block}
 .chip.on-bad{border-color:var(--red);color:var(--red)}
 .chip.on-good{border-color:var(--green);color:var(--green)}
+.sgrid2{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:760px){.sgrid2{grid-template-columns:repeat(2,1fr)}}@media(min-width:1100px){.sgrid2{grid-template-columns:repeat(3,1fr)}}
+.scard{display:flex;flex-direction:column;gap:10px;margin:0}
+.sdot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card2);flex:none}
+.sdot i{width:8px;height:8px;transform:rotate(45deg);display:block}
+.snew{display:grid;place-items:center;min-height:190px;border-style:dashed;cursor:pointer;color:var(--muted)}
+.schip{font-size:12px;padding:6px 11px;border-radius:99px;border:1px solid var(--border);color:var(--muted);background:transparent;display:inline-flex;align-items:center;gap:6px}
+.schip i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.scol{width:26px;height:26px;border-radius:50%;border:2px solid transparent;padding:0}
+.scol.on{border-color:var(--text)}
+.slink{background:transparent;border:1px dashed var(--border);border-radius:99px;padding:3px 9px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
 input,textarea{width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);
 border-radius:10px;padding:10px;font-size:15px;font-family:inherit;outline:none}
 input:focus,textarea:focus{border-color:var(--muted)}
@@ -212,6 +223,79 @@ color:rgba(255,255,255,.16);opacity:0;animation:skipIn 1s 5.8s forwards}
 #intro.run .intro-gruss,#intro.run .intro-rule,#intro.run .intro-name,#intro.run .intro-sub{
 animation-duration:.01ms;animation-delay:0ms}
 #intro::after{animation:none}}
+
+/* ===== Clean-Design ===== */
+:root{--bg:#0A0A0B;--card:#121214;--card2:rgba(255,255,255,.055);--border:rgba(255,255,255,.075);
+--text:#EDEDEF;--muted:#8B8B93;--body:#B9B9C0;--green:#4ADE9B;--red:#F26B7E;--gold:#E8B54A;
+--greenrgb:74,222,155;--redrgb:242,107,126;--tabbg:rgba(18,18,20,.9);--glow:transparent;--radar:#C9C9D1;--accent:#FFFFFF;--onaccent:#0A0A0B}
+:root[data-theme="light"]{--bg:#F5F5F6;--card:#FFFFFF;--card2:rgba(0,0,0,.045);--border:rgba(0,0,0,.08);
+--text:#111113;--muted:#6E6E76;--body:#3A3A40;--green:#12A15E;--red:#D83A52;--gold:#A87708;
+--greenrgb:18,161,94;--redrgb:216,58,82;--tabbg:rgba(255,255,255,.92);--radar:#7A7A82;--accent:#111113;--onaccent:#FFFFFF}
+body{background-image:none}
+.mono{font-family:inherit;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.card,.side,.ticker,.pill,.trade{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 1px 0 rgba(255,255,255,.02) inset}
+.card{border-radius:18px;padding:16px}
+@media(min-width:760px){.card{padding:20px}}
+.sec{font:500 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-transform:none;color:var(--muted)}
+.sechead .sec:first-child{font-size:13px;color:var(--text);font-weight:600}
+.lbl{font-size:12px}
+.hello2{font-weight:600;letter-spacing:-.025em}
+.hello2 .serif{font-family:inherit;font-style:normal;font-weight:600;color:var(--muted)}
+.kpi .v{font-size:26px;font-weight:600;letter-spacing:-.02em}
+.kpi .s{font-size:11.5px}
+.ticker{border-radius:18px}
+.ticker .v{font-weight:600}
+.rng button,.btn.tiny{font:500 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-transform:none;border-radius:99px;padding:7px 13px}
+.rng button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn{border-radius:99px;padding:9px 16px;font-size:13px;font-weight:500;color:var(--text);background:var(--card2);border-color:transparent}
+.btn.primary{font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-transform:none;
+background:var(--accent);color:var(--onaccent);border:1px solid var(--accent)}
+.btn.primary:disabled{background:var(--card2);color:var(--muted);border-color:transparent}
+.pill{border-radius:99px;padding:4px}
+.pill button{border-radius:99px}
+.pill button.on{background:var(--text);color:var(--bg)}
+.seg button{border-radius:12px;border-color:var(--border)}
+.seg button.on{background:var(--text);color:var(--bg);border-color:var(--text)!important;color:var(--bg)!important}
+input,textarea{border-radius:12px;background:var(--card2);border-color:transparent;font-size:15px}
+input:focus,textarea:focus{border-color:var(--border);background:transparent}
+.nav{border-radius:12px;padding:10px 12px;font-size:14px}
+.nav .mono{display:none}
+.nav.on{background:var(--card2);font-weight:600}
+.side{border-radius:20px;background:var(--card)}
+.tabs{border-radius:99px}
+.tab{border-radius:99px;padding:9px 11px}
+.tab.on{background:var(--card2)}
+.tab.plus{color:var(--onaccent);background:var(--accent);border-color:var(--accent)}
+.cell{border-radius:10px;background:transparent}
+.cell b{font:500 11px -apple-system,BlinkMacSystemFont,sans-serif}
+.cell .pn{font-weight:600}
+.badge{font:600 8px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.04em}
+.chip{font-size:11.5px;padding:4px 10px;border-color:transparent;background:var(--card2);color:var(--muted)}
+.chip.on-bad{background:rgba(var(--redrgb),.1);color:var(--red);border-color:transparent}
+.chip.on-good{background:rgba(var(--greenrgb),.1);color:var(--green);border-color:transparent}
+.schip{background:var(--card2);border-color:transparent;color:var(--text);font-size:12px;padding:5px 11px}
+.schip.snone{background:transparent;border:1px dashed var(--border);color:var(--muted)}
+.row{border-top-color:var(--border)}
+.bar{height:3px}
+.trade{border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:10px;background:var(--card)}
+.thead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.tsym{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.tdir{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px}
+.tdir.l{color:var(--green);background:rgba(var(--greenrgb),.1)}
+.tdir.s{color:var(--red);background:rgba(var(--redrgb),.1)}
+.tr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+.tpnl{font-size:18px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
+.tgrade{font-size:12px;font-weight:700;min-width:26px;height:26px;padding:0 6px;border-radius:99px;display:inline-grid;place-items:center;background:var(--card2)}
+.tact{margin-left:auto;display:flex;gap:4px}
+.ibtn{width:30px;height:30px;border-radius:99px;border:0;background:transparent;color:var(--muted);font-size:13px}
+.ibtn:hover{background:var(--card2);color:var(--text)}
+.twhy{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);color:var(--body);font-size:13.5px;line-height:1.55}
+.sdot{background:var(--card2)}
+.snew{border:1px dashed var(--border);background:transparent}
+.perf{background:var(--card)}
+#pc-btn{background:var(--card)!important;border-color:var(--border)!important;backdrop-filter:none}
 </style>
 </head>
 <body>
@@ -396,6 +480,43 @@ return{k:e[0],n:list.length,net:net,wr:wins.length/list.length*100,pf:gl>0?gp/gl
 avgR:rs.length?rs.reduce((s,t)=>s+t.r,0)/rs.length:null};
 }).sort((a,b)=>b.net-a.net);
 }
+/* ---------- Strategien (liegen in S.notes._strat und werden mit synchronisiert) ---------- */
+const STRAT_DEFAULT=[
+{id:"fvgc",name:"FVG-C",color:"#6E9BFF",desc:"Der Markt läuft FVGs nochmal an und bewegt sich anschließend in Impuls-Richtung weiter."},
+{id:"tcs",name:"TCS",color:"#F0566A",desc:"Der Markt bewegt sich in Trends."},
+{id:"sr",name:"Support & Resistance",color:"#3DDC97",desc:"Der Markt reagiert an Support- & Resistance-Zonen."},
+{id:"content",name:"Test Trades für Content",color:"#4FD1C5",desc:"Content-Trades, die ich öffne, um etwas zu zeigen."},
+{id:"swing",name:"Swing Position",color:"#A0AEC0",desc:"Swing-Positionen, die ich auf dem Tages- und Wochenchart trade."}];
+const STRAT_COLORS=["#6E9BFF","#F0566A","#3DDC97","#E3B341","#4FD1C5","#B794F4","#F6AD55","#A0AEC0"];
+function strats(){return Array.isArray(S.notes._strat)?S.notes._strat:STRAT_DEFAULT;}
+function setStrats(a){S.notes._strat=a;save();}
+function stratOf(name){return strats().find(x=>x.name===name);}
+function stratChips(cur,action,tid){
+const tidA=tid!=null?' data-id="'+esc(String(tid))+'"':'';
+const none=!cur||cur==="Kein Modell";
+return strats().map(function(s){const on=cur===s.name;
+return '<button class="schip" data-action="'+action+'" data-k="model" data-v="'+esc(s.name)+'"'+tidA+' style="'+(on?'border-color:'+s.color+';color:'+s.color:'')+'"><i style="background:'+s.color+'"></i>'+esc(s.name)+'</button>';}).join("")+
+'<button class="schip" data-action="'+action+'" data-k="model" data-v=""'+tidA+' style="'+(none?'border-color:var(--text);color:var(--text)':'')+'">Keine</button>';
+}
+function openStratEdit(id){
+const s=strats().find(x=>x.id===id)||{id:"",name:"",desc:"",color:STRAT_COLORS[strats().length%STRAT_COLORS.length]};
+showModal('<div class="sec">'+(s.id?'Strategie bearbeiten':'Neue Strategie')+'</div>'+
+'<div class="field" style="margin-top:10px"><div class="lbl">Name</div><input id="stratName" value="'+esc(s.name)+'" placeholder="z. B. FVG-C"></div>'+
+'<div class="field"><div class="lbl">Beschreibung</div><textarea id="stratDesc" rows="3" placeholder="Wann nimmst du diesen Trade?">'+esc(s.desc||"")+'</textarea></div>'+
+'<div class="field"><div class="lbl">Farbe</div><div style="display:flex;flex-wrap:wrap;gap:8px">'+
+STRAT_COLORS.map(c=>'<button class="scol'+(c===s.color?' on':'')+'" data-action="stratColor" data-v="'+c+'" style="background:'+c+'" aria-label="Farbe"></button>').join("")+'</div></div>'+
+'<div style="display:flex;gap:8px;margin-top:12px"><button class="btn primary" data-action="stratSave" data-v="'+esc(s.id)+'">Speichern</button>'+
+'<button class="btn" data-action="closeModal">Abbrechen</button></div>');
+setTimeout(function(){const n=document.getElementById("stratName");if(n&&!s.id)n.focus();},50);
+}
+function openStratPick(tid){
+const tr=S.trades.find(t=>String(t.id)===String(tid));if(!tr)return;
+showModal('<div class="sec">Strategie zuweisen</div>'+
+'<div style="font-size:16px;margin:4px 0 12px">'+esc(tr.symbol)+' <span style="color:'+(tr.dir==="LONG"?"var(--green)":"var(--red)")+'">'+tr.dir+'</span> <span class="mono sm muted">'+deDate(tr.date)+' · '+usd(tr.pnl)+'</span></div>'+
+'<div style="display:flex;flex-wrap:wrap;gap:6px">'+stratChips(tr.model,"assignStrat",tr.id)+'</div>'+
+'<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" data-action="closeModal">Schließen</button>'+
+'<button class="btn" data-action="view" data-v="strat" style="margin-left:auto">Strategien verwalten</button></div>');
+}
 /* ---------- charts ---------- */
 function areaChart(curve,h,id){
 h=h||200;id=id||"eq";
@@ -508,12 +629,12 @@ for(let d=1;d<=n;d++){
 const k=key(d),v=m.dayMap.get(k),has=v!==undefined,up=has&&v>=0,c=has?m.dayCnt.get(k):0;
 const col=up?"var(--greenrgb)":"var(--redrgb)";
 cells+='<div class="cell'+(k===td?" today":"")+'" data-action="day" data-v="'+k+'"'+
-(has?' style="background:linear-gradient(160deg,rgba('+col+',.22),rgba('+col+',.07));border-color:rgba('+col+',.42)"':"")+'>'+
+(has?' style="background:rgba('+col+',.08);border-color:rgba('+col+',.14)"':"")+'>'+
 (d===best?'<span class="badge">Best</span>':d===worst?'<span class="badge">Worst</span>':"")+
 '<b>'+d+(S.notes[k]?'<i class="nd"></i>':"")+'</b>'+
 (has?'<div><div class="mono pn" style="color:'+(up?"var(--green)":"var(--red)")+'">'+pnlHtml(v)+'</div><div class="tc">'+c+' Trade'+(c>1?"s":"")+'</div></div>':"")+'</div>';
 }
-return '<div class="card" style="margin-top:10px"><div class="sechead"><span class="sec">02 // Kalender</span>'+
+return '<div class="card" style="margin-top:10px"><div class="sechead"><span class="sec">Kalender</span>'+
 '<span class="legend sec"><span><i style="background:var(--green)"></i>Gewinn</span><span><i style="background:var(--red)"></i>Verlust</span></span></div>'+
 '<div class="sechead" style="margin-bottom:8px"><span class="sec" style="color:var(--text)">'+S.month.toLocaleDateString("de-DE",{month:"long",year:"numeric"})+'</span>'+
 '<span><button class="btn" style="padding:3px 10px" data-action="prevMonth">‹</button> <button class="btn" style="padding:3px 10px" data-action="nextMonth">›</button></span></div>'+
@@ -541,7 +662,7 @@ const doc=S.trades.filter(t=>t.why&&t.why!==NOTE_FALLBACK).length;
 const pos=m.net>=0, avg=m.t.length?m.net/m.t.length:0;
 const kpi=(k,v,c,s)=>'<div class="card kpi"><div class="sec">'+k+'</div><div class="v mono" style="color:'+(c||"var(--text)")+'">'+v+'</div><div class="s mono">'+s+'</div></div>';
 const sess='<div class="card">'+
-'<div class="sessrow" style="align-items:center;margin-bottom:12px"><span class="sec">01 // Session</span>'+
+'<div class="sessrow" style="align-items:center;margin-bottom:12px"><span class="sec">Session</span>'+
 '<span style="display:flex;gap:10px;align-items:center"><span class="sec">'+new Date().toLocaleDateString("de-DE",{day:"numeric",month:"short"})+'</span>'+
 '<button class="btn onlymob" style="padding:5px 10px" data-action="view" data-v="settings" aria-label="Einstellungen">⚙</button></span></div>'+
 '<div class="sessrow"><div><div class="hello2">'+introGruss()+', <span class="serif">'+esc(S.name)+'</span>.</div>'+
@@ -560,9 +681,9 @@ kpi("Trefferquote",m.winRate.toFixed(2)+"%",null,m.nw+" Gewinner · "+m.nl+" Ver
 kpi("Profit-Faktor",m.pf>=99?"∞":m.pf.toFixed(2),m.pf>=1.5?"var(--green)":null,"Gewinn "+usd(m.gp,0)+" · Verlust "+usd(m.gl,0))+
 '<div class="card kpi ringk">'+ring(m.adherence)+'<div><div class="sec">Regeltreue</div><div class="s mono" style="margin-top:6px">'+m.planN+' von '+m.t.length+' am Plan</div></div></div></div>';
 const bottom='<div class="grid gbot">'+
-'<div class="card"><div class="sechead"><span class="sec">03 // Kumulierter P&amp;L</span><span class="mono sm" style="color:'+(pos?"var(--green)":"var(--red)")+'">'+sgn(m.net)+'</span></div>'+areaChart(m.curve,210,"eq")+'</div>'+
-'<div class="card"><div class="sechead"><span class="sec">04 // Strategie-Performance</span><span class="sec hm">'+esc(rangeLabel())+'</span></div>'+stratTable(m)+'</div></div>';
-const last='<div class="card" style="margin-top:10px"><div class="sechead"><span class="sec">05 // Letzte Trades</span>'+
+'<div class="card"><div class="sechead"><span class="sec">Kumulierter P&amp;L</span><span class="mono sm" style="color:'+(pos?"var(--green)":"var(--red)")+'">'+sgn(m.net)+'</span></div>'+areaChart(m.curve,210,"eq")+'</div>'+
+'<div class="card"><div class="sechead"><span class="sec">Strategie-Performance</span><span class="sec hm">'+esc(rangeLabel())+'</span></div>'+stratTable(m)+'</div></div>';
+const last='<div class="card" style="margin-top:10px"><div class="sechead"><span class="sec">Letzte Trades</span>'+
 '<button class="btn tiny" data-action="view" data-v="trades">Alle</button></div>'+
 (mAll.t.slice(-5).reverse().map(t=>'<div class="row">'+
 '<span class="sm muted mono">'+deDate(t.date)+'</span><span class="sm">'+esc(t.symbol)+'</span>'+
@@ -572,48 +693,60 @@ const last='<div class="card" style="margin-top:10px"><div class="sechead"><span
 return sess+renderTicker(mAll)+rng+kpis+calendarCard(mAll)+bottom+last;
 }
 function tradeCard(t){
-const up=t.pnl>=0;
-return '<div class="trade" style="border-left-color:'+(up?"var(--green)":"var(--red)")+'">'+
-'<div class="meta">'+
-'<span class="mono" style="font-size:18px;color:'+(up?"var(--green)":"var(--red)")+'">'+usd(t.pnl)+'</span>'+
-(t.r!=null?'<span class="mono sm muted">'+(t.r>0?"+":"")+t.r+'R</span>':"")+
-'<span class="mono sm muted">'+deDate(t.date)+'</span>'+
-'<span class="sm" style="font-weight:600">'+esc(t.symbol)+'</span>'+
-'<span class="sm" style="color:'+(t.dir==="LONG"?"var(--green)":"var(--red)")+'">'+t.dir+'</span>'+
-'<span class="sm muted">'+esc(t.session)+'</span>'+
-'<span class="chip" style="color:'+GRADE_COLOR[t.grade]+';border-color:'+GRADE_COLOR[t.grade]+'">'+t.grade+'</span>'+
-'<span class="sm muted" style="text-transform:uppercase">'+esc(t.model)+'</span>'+
-(t.bg?'<span class="chip" style="color:#7FB3FF;border-color:#7FB3FF">Bitget</span>':"")+
-(t.bgNew?'<span class="chip" style="color:var(--gold);border-color:var(--gold)">Noch bewerten</span>':"")+
-'<button class="btn" style="margin-left:auto;padding:3px 9px" data-action="edit" data-v="'+t.id+'" aria-label="Trade bearbeiten">✎</button>'+
-'<button class="btn" style="padding:3px 9px" data-action="del" data-v="'+t.id+'">✕</button></div>'+
-(t.bg&&t.bg.entry?'<div class="sm muted mono" style="margin-bottom:8px">'+t.bg.entry+' → '+t.bg.exit+' · Größe '+t.bg.size+(t.bg.fees?' · Gebühren '+usd(t.bg.fees):'')+'</div>':"")+
-((!t.plan||t.tags.length)?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+
-(!t.plan?'<span class="chip on-bad">Nicht am Plan</span>':"")+
-t.tags.map(x=>'<span class="chip '+(x==="Perfekte Ausführung"?"on-good":"on-bad")+'">'+x+'</span>').join("")+'</div>':"")+
-((t.shots&&t.shots.length)?'<div class="shots">'+t.shots.map(shotImg).join("")+'</div>':"")+
-'<div style="color:var(--body);font-size:13.5px;line-height:1.55"><span class="muted">WARUM · </span>'+esc(t.why)+'</div></div>';
+const up=t.pnl>=0,st=stratOf(t.model),no=!t.model||t.model==="Kein Modell",hasWhy=t.why&&t.why!==NOTE_FALLBACK;
+const flags=(!t.plan?'<span class="chip on-bad">Nicht am Plan</span>':"")+
+t.tags.map(x=>'<span class="chip '+(x==="Perfekte Ausführung"?"on-good":"on-bad")+'">'+x+'</span>').join("");
+return '<div class="trade">'+
+'<div class="thead"><div class="tl">'+
+'<span class="tsym">'+esc(t.symbol)+'</span>'+
+'<span class="tdir '+(t.dir==="LONG"?"l":"s")+'">'+(t.dir==="LONG"?"Long":"Short")+'</span>'+
+'<span class="sm muted">'+deDate(t.date)+' · '+esc(t.session)+'</span></div>'+
+'<div class="tr"><span class="tpnl" style="color:'+(up?"var(--green)":"var(--red)")+'">'+sgn(t.pnl)+'</span>'+
+(t.r!=null?'<span class="sm muted mono">'+(t.r>0?"+":"")+t.r+'R</span>':"")+'</div></div>'+
+'<div class="tmeta">'+
+'<span class="tgrade" style="color:'+GRADE_COLOR[t.grade]+'">'+t.grade+'</span>'+
+'<button class="schip'+(no?' snone':'')+'" data-action="pickStrat" data-v="'+t.id+'">'+(no?'+ Strategie':'<i style="background:'+(st?st.color:"var(--muted)")+'"></i>'+esc(t.model))+'</button>'+
+(t.bg?'<span class="chip">Bitget</span>':"")+
+(t.bgNew?'<span class="chip" style="color:var(--gold)">Noch bewerten</span>':"")+flags+
+'<span class="tact"><button class="ibtn" data-action="edit" data-v="'+t.id+'" aria-label="Trade bearbeiten">✎</button>'+
+'<button class="ibtn" data-action="del" data-v="'+t.id+'" aria-label="Trade löschen">✕</button></span></div>'+
+(t.bg&&t.bg.entry?'<div class="sm muted mono" style="margin-top:8px">'+t.bg.entry+' → '+t.bg.exit+' · Größe '+t.bg.size+(t.bg.fees?' · Gebühren '+usd(t.bg.fees):'')+'</div>':"")+
+((t.shots&&t.shots.length)?'<div class="shots" style="margin-top:10px">'+t.shots.map(shotImg).join("")+'</div>':"")+
+(hasWhy?'<div class="twhy">'+esc(t.why)+'</div>':"")+'</div>';
 }
 function viewTrades(m){
 const list=m.t.filter(t=>S.filter==="all"||(S.filter==="win"?t.pnl>0:S.filter==="loss"?t.pnl<0:!t.plan)).reverse();
-return '<div class="sechead" style="margin:6px 2px 12px"><span class="sec">02 // Trades · '+list.length+'</span>'+
+return '<div class="sechead" style="margin:6px 2px 12px"><span class="sec">Trades · '+list.length+'</span>'+
 '<button class="btn primary" data-action="view" data-v="new">+ Neuer Trade</button></div>'+
 '<div class="pill">'+[["all","Alle"],["win","Gewinner"],["loss","Verlierer"],["offplan","Nicht am Plan"]]
 .map(p=>'<button data-action="filter" data-v="'+p[0]+'" class="'+(S.filter===p[0]?"on":"")+'">'+p[1]+'</button>').join("")+'</div>'+
 (list.map(tradeCard).join("")||'<div class="card sm muted" style="text-align:center;padding:26px">Keine Trades in dieser Ansicht.</div>');
 }
 function viewStrat(m){
-const rows=groupStats(m.t,t=>t.model);
-const max=Math.max.apply(null,rows.map(r=>Math.abs(r.net)).concat([1]));
-return '<div class="sechead" style="margin:6px 2px 12px"><span class="sec">03 // Strategien · '+rows.length+'</span></div>'+
-(rows.map(function(r){const c=r.net>=0?"var(--green)":"var(--red)";
-const st=(k,v)=>'<div><div class="sec">'+k+'</div><div class="mono sm" style="margin-top:3px">'+v+'</div></div>';
-return '<div class="card" style="margin-bottom:10px"><div class="sechead" style="margin-bottom:4px"><span style="font-size:15px;font-weight:600">'+esc(r.k)+'</span>'+
-'<span class="mono" style="font-size:18px;color:'+c+'">'+sgn(r.net,0)+'</span></div>'+
-'<div class="bar" style="height:5px"><i style="width:'+(Math.abs(r.net)/max*100)+'%;background:'+c+'"></i></div>'+
-'<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px">'+
-st("Trades",r.n)+st("Quote",r.wr.toFixed(0)+"%")+st("PF",r.pf>=99?"∞":r.pf.toFixed(2))+st("Exp",(r.exp>=0?"+":"")+Math.round(r.exp))+st("Ø R",r.avgR==null?"–":r.avgR.toFixed(2))+'</div></div>';}).join("")
-||'<div class="card sm muted" style="text-align:center;padding:26px">Noch keine Trades.</div>');
+const all=groupStats(m.t,t=>t.model),by={};all.forEach(r=>by[r.k]=r);
+const list=strats();
+const extra=all.filter(r=>r.k!=="Kein Modell"&&r.k!=="—"&&!list.some(x=>x.name===r.k));
+const none=by["Kein Modell"];
+const stat=(k,v,c)=>'<div><div class="sec">'+k+'</div><div class="mono" style="font-size:19px;margin-top:3px'+(c?';color:'+c:'')+'">'+v+'</div></div>';
+function card(s){const r=by[s.name]||{n:0,net:0,wr:0,pf:0,exp:0};const c=r.net>0?"var(--green)":r.net<0?"var(--red)":"var(--text)";
+return '<div class="card scard"><div style="display:flex;gap:10px;align-items:center"><span class="sdot"><i style="background:'+s.color+'"></i></span>'+
+'<div><div style="font-size:15px;font-weight:600">'+esc(s.name)+'</div><div class="sm muted">'+r.n+' Trade'+(r.n===1?'':'s')+'</div></div></div>'+
+'<div class="sm" style="color:var(--body);line-height:1.5;min-height:38px">'+(esc(s.desc||"")||'<span class="muted">Keine Beschreibung.</span>')+'</div>'+
+'<div class="grid g2" style="gap:8px">'+stat("Trefferquote",r.n?r.wr.toFixed(1)+"%":"–")+stat("Netto-P&amp;L",r.n?sgn(r.net):"–",r.n?c:null)+
+stat("Profit-Faktor",r.n?(r.pf>=99?"∞":r.pf.toFixed(2)):"–")+stat("Ø pro Trade",r.n?sgn(r.exp,0):"–")+'</div>'+
+'<div style="display:flex;gap:8px;margin-top:2px"><button class="btn" data-action="stratEdit" data-v="'+esc(s.id)+'">Bearbeiten</button>'+
+'<button class="btn" data-action="stratDel" data-v="'+esc(s.id)+'" style="margin-left:auto;background:transparent;color:var(--muted)">Löschen</button></div></div>';}
+return '<div class="sechead" style="margin:6px 2px 12px"><span class="sec">Strategien · '+list.length+'</span>'+
+'<button class="btn primary" data-action="stratEdit" data-v="">+ Strategie erstellen</button></div>'+
+'<div class="sgrid2">'+list.map(card).join("")+
+'<div class="card snew" data-action="stratEdit" data-v=""><div style="text-align:center"><div style="font-size:26px">+</div><div class="sm">Strategie erstellen</div></div></div></div>'+
+(none?'<div class="card" style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="sm"><b>'+none.n+'</b> Trade'+(none.n===1?'':'s')+' ohne Strategie <span class="mono muted">('+sgn(none.net)+')</span></span>'+
+'<span class="sm muted">Im Trades-Tab auf „+ Strategie“ tippen, um sie zuzuweisen.</span>'+
+'<button class="btn" style="margin-left:auto" data-action="view" data-v="trades">Zu den Trades</button></div>':"")+
+(extra.length?'<div class="card" style="margin-top:10px"><div class="sec" style="margin-bottom:6px">Setups aus alten Trades</div>'+
+extra.map(r=>'<div class="row"><span class="sm">'+esc(r.k)+' <span class="muted">· '+r.n+' Trades · '+r.wr.toFixed(0)+' %</span></span>'+
+'<span><span class="mono sm" style="margin-right:10px;color:'+(r.net>=0?"var(--green)":"var(--red)")+'">'+sgn(r.net,0)+'</span>'+
+'<button class="btn tiny" data-action="stratAdopt" data-v="'+esc(r.k)+'">Als Strategie anlegen</button></span></div>').join("")+'</div>':"");
 }
 function tableCard(title,rows,hint){
 const max=Math.max.apply(null,rows.map(r=>Math.abs(r.net)).concat([1]));
@@ -631,7 +764,7 @@ const dirty=m.t.filter(t=>clean.indexOf(t)<0);
 const cleanNet=clean.reduce((s,t)=>s+t.pnl,0),dirtyNet=dirty.reduce((s,t)=>s+t.pnl,0);
 const tagRows=TAGS.map(tag=>{const l=m.t.filter(t=>t.tags.indexOf(tag)>=0);
 return{tag:tag,n:l.length,net:l.reduce((s,t)=>s+t.pnl,0)};}).filter(r=>r.n>0).sort((a,b)=>a.net-b.net);
-return '<div class="sechead" style="margin:6px 2px 12px"><span class="sec">04 // Statistiken</span></div>'+
+return '<div class="sechead" style="margin:6px 2px 12px"><span class="sec">Statistiken</span></div>'+
 '<div class="grid gl2" style="margin-bottom:10px">'+
 '<div class="card"><div class="sec" style="margin-bottom:6px">Edge-Score</div>'+radarChart(m.edge)+
 '<div class="bar" style="height:6px"><i style="width:'+m.edgeScore+'%;background:linear-gradient(90deg,var(--red),var(--gold),var(--green))"></i></div>'+
@@ -666,7 +799,7 @@ return '<div class="sechead" style="margin:6px 2px 12px"><span class="sec">'+(d.
 SESSIONS.map(x=>'<button data-action="set" data-k="session" data-v="'+x+'" class="'+(d.session===x?"on":"")+'">'+x+'</button>').join("")+'</div></div>'+
 '<div class="field"><div class="lbl">Gewinn / Verlust in $</div><input class="mono" type="number" inputmode="decimal" data-field="pnl" value="'+d.pnl+'" placeholder="1250"></div>'+
 '<div class="field"><div class="lbl">R-Multiple</div><input class="mono" type="number" step="0.1" inputmode="decimal" data-field="r" value="'+d.r+'" placeholder="1"></div>'+
-'<div class="field"><div class="lbl">Setup / Modell</div><input data-field="model" value="'+esc(d.model)+'" placeholder="IFVG Continuation"></div>'+
+'<div class="field" style="grid-column:1/-1"><div class="lbl">Strategie</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+stratChips(d.model,"set")+'</div></div>'+
 '<div class="field"><div class="lbl">Ausführungs-Note</div><div class="seg">'+
 GRADES.map(g=>'<button data-action="set" data-k="grade" data-v="'+g+'" class="mono '+(d.grade===g?"on":"")+'" style="'+
 (d.grade===g?"border-color:"+GRADE_COLOR[g]+";color:"+GRADE_COLOR[g]:"")+'">'+g+'</button>').join("")+'</div></div></div>'+
@@ -689,7 +822,7 @@ d.shots.map(function(id){return '<div class="shotbox">'+shotImg(id)+
 '<button class="btn" data-action="cancel">Abbrechen</button></div></div>';
 }
 function viewSettings(){
-return '<div class="sechead" style="margin:6px 2px 12px"><span class="sec">05 // Einstellungen</span></div>'+
+return '<div class="sechead" style="margin:6px 2px 12px"><span class="sec">Einstellungen</span></div>'+
 '<div class="card" style="margin-bottom:10px"><div class="lbl">Darstellung</div><div class="seg">'+
 [["auto","Automatisch"],["light","Hell"],["dark","Dunkel"]].map(function(o){return '<button data-action="theme" data-v="'+o[0]+'" class="'+(S.theme===o[0]?"on":"")+'">'+o[1]+'</button>';}).join("")+'</div></div>'+
 '<div class="card" style="margin-bottom:10px"><div class="lbl">Name für die Begrüßung</div>'+
@@ -805,6 +938,24 @@ else if(a==="openShot"){openShot(v);return;}
 else if(a==="zoomShot"){el.classList.toggle("zoom");return;}
 else if(a==="closeShot"){document.getElementById("lightbox").hidden=true;return;}
 else if(a==="replayIntro"){playIntro();return;}
+else if(a==="pickStrat"){openStratPick(v);return;}
+else if(a==="assignStrat"){const tr=S.trades.find(t=>String(t.id)===el.dataset.id);if(tr){tr.model=v||"Kein Modell";save();}closeModal();}
+else if(a==="stratEdit"){openStratEdit(v);return;}
+else if(a==="stratColor"){document.querySelectorAll('[data-action="stratColor"]').forEach(b=>b.classList.toggle("on",b===el));return;}
+else if(a==="stratSave"){
+const name=document.getElementById("stratName").value.trim(),desc=document.getElementById("stratDesc").value.trim();
+const ce=document.querySelector('.scol.on'),color=ce?ce.dataset.v:STRAT_COLORS[0];
+if(!name){document.getElementById("stratName").focus();return;}
+const list=strats().map(x=>Object.assign({},x));
+if(list.some(x=>x.name.toLowerCase()===name.toLowerCase()&&x.id!==v)){alert("Eine Strategie mit diesem Namen gibt es schon.");return;}
+if(v){const s=list.find(x=>x.id===v);if(s){if(s.name!==name)S.trades.forEach(t=>{if(t.model===s.name)t.model=name;});s.name=name;s.desc=desc;s.color=color;}}
+else list.push({id:"s"+Date.now().toString(36),name:name,desc:desc,color:color});
+setStrats(list);closeModal();}
+else if(a==="stratAdopt"){const list=strats().map(x=>Object.assign({},x));
+if(!list.some(x=>x.name===v))list.push({id:"s"+Date.now().toString(36),name:v,desc:"",color:STRAT_COLORS[list.length%STRAT_COLORS.length]});setStrats(list);}
+else if(a==="stratDel"){
+if(!el.dataset.armed){el.dataset.armed="1";el.textContent="Wirklich löschen?";el.style.color="var(--red)";el.style.borderColor="var(--red)";return;}
+setStrats(strats().filter(x=>x.id!==v));}
 else if(a==="plan")draft.plan=v==="1";
 else if(a==="rmShot"){draft.shots=draft.shots.filter(x=>x!==v);if((draft._orig||[]).indexOf(v)<0)delete SHOTS[v];}
 else if(a==="set")draft[el.dataset.k]=v;
