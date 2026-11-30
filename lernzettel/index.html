@@ -67,11 +67,17 @@ const FAECHER=[
 const ARTEN=["Lernzettel","Übungen","Trainer","Checkliste","Plan"];
 // Neue Lernzettel: PDF in den Ordner pdfs/ legen und hier eine Zeile ergänzen.
 const ZETTEL=[
- {id:"bwlabi",f:"bwl",a:"Lernzettel",t:"BWL/VWL fürs Abitur (BPE 6–23)",d:"Alles fürs Abi verständlich erklärt: Beschaffung, KLR, Marketing, Investition, Finanzierung, AG, Jahresabschluss, VWL + Checkliste",s:21,dt:"2026-11-30",u:"pdfs/bwl-vwl-abitur-gesamt.pdf"},
- {id:"bwlplan",f:"bwl",a:"Plan",t:"BWL/VWL-Lernplan fürs Abitur",d:"28.12. bis 02.04.: 2 Einheiten pro Woche, alles vor der Simulation am 16.03., danach festigen",s:2,dt:"2026-11-30",u:"pdfs/bwl-vwl-lernplan-abitur.pdf"},
- {id:"infabi",f:"inf",a:"Lernzettel",t:"Informatik fürs Abitur (BPE 5–8)",d:"Alles fürs Abi: Programmierung, Datenbanken & SQL, Datenstrukturen, Graphen, KI + Gesamt-Checkliste",s:22,dt:"2026-11-30",u:"pdfs/inf-abitur-gesamt.pdf?v=2"},
+ {id:"bwlabi",f:"bwl",a:"Lernzettel",t:"BWL/VWL fürs Abitur (BPE 6–12, 15–21)",d:"Alles fürs Abi verständlich erklärt: Beschaffung, KLR, Marketing, Investition, Finanzierung, AG, VWL + Prüfungsrahmen und Checkliste",s:20,dt:"2026-11-30",u:"pdfs/bwl-vwl-abitur-gesamt.pdf?v=2"},
+ {id:"bwlplan",f:"bwl",a:"Plan",t:"BWL/VWL-Lernplan fürs Abitur",d:"28.12. bis 02.04.: 2 Einheiten pro Woche, alles vor der Simulation am 16.03., danach festigen",s:2,dt:"2026-11-30",u:"pdfs/bwl-vwl-lernplan-abitur.pdf?v=2"},
+ {id:"infabi",f:"inf",a:"Lernzettel",t:"Informatik fürs Abitur (BPE 5–8)",d:"Alles fürs Abi: Programmierung, Datenbanken & SQL, Datenstrukturen, Graphen, KI + Prüfung am PC + Checkliste",s:22,dt:"2026-11-30",u:"pdfs/inf-abitur-gesamt.pdf?v=3"},
  {id:"wioop",f:"wi",a:"Lernzettel",t:"OOP – Fortführung + HTML/PHP",d:"Vererbung, abstrakte Klassen, Objekte, Assoziationen, Klassendiagramme, HTML-Formulare, PHP",s:21,dt:"2026-11-27",u:"pdfs/wi-oop-html-php.pdf"},
- {id:"inflp",f:"inf",a:"Plan",t:"Informatik-Lernplan fürs Abitur",d:"28.12. bis 28.03.: was du wann lernst, 2 Einheiten pro Woche, danach 3 Wochen festigen",s:2,dt:"2026-11-30",u:"pdfs/inf-lernplan-abitur.pdf"},
+ {id:"inflp",f:"inf",a:"Plan",t:"Informatik-Lernplan fürs Abitur",d:"28.12. bis 28.03.: was du wann lernst, 2 Einheiten pro Woche, danach 3 Wochen festigen",s:2,dt:"2026-11-30",u:"pdfs/inf-lernplan-abitur.pdf?v=2"},
+ {id:"engabi",f:"eng",a:"Lernzettel",t:"Englisch fürs Abitur",d:"Prüfungsaufbau, Summary, Analysis, Discussion, Creative writing, Mediation, Sprechen + Themenfelder 1, 2, 3, 8",s:8,dt:"2026-11-30",u:"pdfs/eng-abitur.pdf"},
+ {id:"englp",f:"eng",a:"Plan",t:"Englisch-Lernplan fürs Abitur",d:"28.12. bis 09.04.: 2 Einheiten pro Woche + täglich Vokabeln, danach festigen",s:3,dt:"2026-11-30",u:"pdfs/eng-lernplan-abitur.pdf"},
+ {id:"matabi",f:"mat",a:"Lernzettel",t:"Mathe fürs Abitur (eA, BPE 1–18)",d:"Funktionen, Ableitung, Integral, Steckbrief, Optimieren, Vektoren, Stochastik, LGS + Matrizen, mit Beispielen",s:9,dt:"2026-11-30",u:"pdfs/mathe-abitur.pdf"},
+ {id:"matlp",f:"mat",a:"Plan",t:"Mathe-Lernplan fürs Abitur",d:"28.12. bis 14.04.: 3 Einheiten pro Woche (Mo, Mi, Sa), danach Probe-Abis",s:2,dt:"2026-11-30",u:"pdfs/mathe-lernplan-abitur.pdf"},
+ {id:"spoabi",f:"spo",a:"Lernzettel",t:"Sport fürs Abitur (Theorie, BPE 8)",d:"Leistungsfaktoren, Trainingsprinzipien, Methoden, Energie, Gesundheit, Fairness, Sport und Gesellschaft + Prüfung",s:9,dt:"2026-11-30",u:"pdfs/sport-abitur.pdf"},
+ {id:"spolp",f:"spo",a:"Plan",t:"Sport-Lernplan fürs Abitur",d:"28.12. bis 15.04.: 1 Theorie-Einheit pro Woche + Praxis",s:2,dt:"2026-11-30",u:"pdfs/sport-lernplan-abitur.pdf"},
  {id:"ethl",f:"eth",a:"Lernzettel",t:"Willensfreiheit – zum Verstehen",d:"Erklärt das Glossar mit Beispielen, Vierfeldertafel, Hume, Dilemma",s:4,dt:"2026-11-28",u:"pdfs/ethik-willensfreiheit-verstehen.pdf"},
  {id:"ethk",f:"eth",a:"Lernzettel",t:"Willensfreiheit – Kurzfassung",d:"Glossar zum Auswendiglernen auf 3 Seiten",s:3,dt:"2026-11-28",u:"pdfs/ethik-willensfreiheit-kurz.pdf"},
  {id:"etha",f:"eth",a:"Lernzettel",t:"Willensfreiheit – ausführlich",d:"Mit Musterlösung der Probeklausur und Selbsttest",s:10,dt:"2026-11-28",u:"pdfs/ethik-willensfreiheit-ausfuehrlich.pdf"},

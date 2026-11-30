@@ -1,4 +1,4 @@
-const CACHE="lernzettel-v1";
+const CACHE="lernzettel-v2";
 self.addEventListener("install",function(){self.skipWaiting();});
 self.addEventListener("activate",function(e){e.waitUntil(self.clients.claim());});
 self.addEventListener("fetch",function(e){
