@@ -1302,7 +1302,8 @@ if(error)setMsg('⚠️ '+(/Invalid login/i.test(error.message)?'E-Mail oder Pas
 <button id="pc-btn" title="Positionsrechner">🧮</button>
 <div id="pc-modal">
   <div id="pc-box">
-    <h3><span>Positionsrechner <small style="font-size:11px;color:var(--muted);font-weight:500">v7 · Bitget</small></span><button id="pc-x">×</button></h3>
+    <h3><span>Positionsrechner <small style="font-size:11px;color:var(--muted);font-weight:500">v8 · Bitget</small></span><button id="pc-x">×</button></h3>
+    <div id="pc-prop" style="display:none;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5;margin-bottom:10px"></div>
     <div id="pc-chips"></div>
     <input id="pc-coin" value="BTC" autocomplete="off" autocapitalize="characters" placeholder="Coin suchen, z.B. WIF">
     <div id="pc-live"></div>
@@ -1312,13 +1313,13 @@ if(error)setMsg('⚠️ '+(/Invalid login/i.test(error.message)?'E-Mail oder Pas
     </div>
     <div class="pc-grid">
       <label>Einstieg (USDT)<div class="pc-ew"><input id="pc-e" type="text" inputmode="decimal"><button id="pc-ref" title="Live-Kurs">↻</button></div></label>
-      <label>Max. Verlust (€)<input id="pc-r" type="text" inputmode="decimal" value="5"></label>
+      <label><span id="pc-rl">Max. Verlust (€)</span><input id="pc-r" type="text" inputmode="decimal" value="5"></label>
     </div>
 
     <div id="pc-crvchips" style="margin-top:12px"></div>
     <div class="pc-grid">
       <label>CRV (1 : x)<input id="pc-crv" type="text" inputmode="decimal" value="20"></label>
-      <label>= Gewinn bei TP (€)<input id="pc-g" type="text" inputmode="decimal" value="100"></label>
+      <label><span id="pc-gl">= Gewinn bei TP (€)</span><input id="pc-g" type="text" inputmode="decimal" value="100"></label>
     </div>
 
     <div class="pc-seg pc-adj">
@@ -1365,8 +1366,29 @@ if(error)setMsg('⚠️ '+(/Invalid login/i.test(error.message)?'E-Mail oder Pas
   const COINS=['BTC','ETH','SOL','XRP','LINK','DOT','ATOM','HYPE','ENA','VET','FET','TRX','ALGO','LTC','KAS','NEAR','TAO','ADA','AVAX','SUI','BCH','POL','UNI','ZEC','ICP','HBAR','XAU'];
   const CRVS=[1,1.5,2,3,4,5,10,20];
 
+  // Demo = Prop-Test 10K: 0,5 % Risiko pro Trade, CRV 1:2, in USDT
+  const PROP={risk:0.005,crv:2,day:0.05,max:0.10};
+  const isDemo=()=>{try{return S.acct==='demo'}catch(e){return false}};
+  const demoBal=()=>{try{return SB()}catch(e){return 10000}};
+  function applyMode(){
+    const d=isDemo();
+    $('pc-rl').textContent='Max. Verlust ('+(d?'USDT':'€')+')';
+    $('pc-gl').textContent='= Gewinn bei TP ('+(d?'USDT':'€')+')';
+    const box=$('pc-prop');
+    if(d){
+      const b=demoBal(), r=b*PROP.risk;
+      $('pc-r').value=plain(r,2);$('pc-crv').value=String(PROP.crv);
+      box.style.display='block';
+      box.innerHTML='<b>Prop-Regel Demo ('+n(b,0)+' USDT)</b><br>Risiko 0,5 % = <b style="color:var(--red)">'+n(r,0)+' USDT</b> · CRV 1:'+PROP.crv+' → Ziel <b style="color:var(--green)">'+n(r*PROP.crv,0)+' USDT</b><br><span style="color:var(--muted)">Tageslimit −'+n(b*PROP.day,0)+' · Max. Drawdown −'+n(b*PROP.max,0)+' USDT</span>';
+    }else{
+      box.style.display='none';
+      try{const s=JSON.parse(localStorage.getItem('pc-v')||'{}');['pc-r','pc-crv'].forEach(i=>{if(s[i]!=null)$(i).value=s[i]})}catch(e){}
+    }
+    syncFromCrv();
+  }
+
   function save(){
-    try{const s={dir,adj,slPct,lev27:1};keep.forEach(i=>s[i]=$(i).value);localStorage.setItem('pc-v',JSON.stringify(s))}catch(e){}
+    try{const old=JSON.parse(localStorage.getItem('pc-v')||'{}');const s={dir,adj,slPct,lev27:1};keep.forEach(i=>s[i]=$(i).value);if(isDemo()){s['pc-r']=old['pc-r'];s['pc-crv']=old['pc-crv'];}localStorage.setItem('pc-v',JSON.stringify(s))}catch(e){}
   }
 
   function chips(){
@@ -1461,7 +1483,7 @@ if(error)setMsg('⚠️ '+(/Invalid login/i.test(error.message)?'E-Mail oder Pas
     save();
     const unit=base();
     const E=f($('pc-e').value), R=f($('pc-r').value), C=f($('pc-crv').value);
-    const L=f($('pc-lev').value)||1, fee=(f($('pc-fee').value)||0)/100, fx=f($('pc-fx').value)||1;
+    const L=f($('pc-lev').value)||1, fee=(f($('pc-fee').value)||0)/100, fx=isDemo()?1:(f($('pc-fx').value)||1), cur=isDemo()?' USDT':' €';
     const long=dir==='long';
     if(!(E>0)) return err('Einstieg eingeben (oder Live-Kurs abwarten).');
     if(!(R>0)) return err('Max. Verlust eingeben.');
@@ -1513,11 +1535,11 @@ if(error)setMsg('⚠️ '+(/Invalid login/i.test(error.message)?'E-Mail oder Pas
       '<div class="pc-row"><span>Positionsgröße</span><b>'+n(notional)+' USDT</b></div>'+
       '<div class="pc-row"><span>Stop-Loss</span><b style="color:var(--red)">'+n(SL,pd)+'</b></div>'+
       '<div class="pc-row"><span>Take-Profit</span><b style="color:var(--green)">'+n(TP,pd)+'</b></div>'+
-      '<div class="pc-row"><span>Verlust bei SL</span><b style="color:var(--red)">−'+n(lossU/fx)+' € <small style="color:var(--muted)">(inkl. Geb. −'+n(lossNet/fx)+')</small></b></div>'+
-      '<div class="pc-row"><span>Gewinn bei TP</span><b style="color:var(--green)">+'+n(gainU/fx)+' € <small style="color:var(--muted)">(nach Geb. +'+n(gainNet/fx)+')</small></b></div>'+
+      '<div class="pc-row"><span>Verlust bei SL</span><b style="color:var(--red)">−'+n(lossU/fx)+cur+' <small style="color:var(--muted)">(inkl. Geb. −'+n(lossNet/fx)+')</small></b></div>'+
+      '<div class="pc-row"><span>Gewinn bei TP</span><b style="color:var(--green)">+'+n(gainU/fx)+cur+' <small style="color:var(--muted)">(nach Geb. +'+n(gainNet/fx)+')</small></b></div>'+
       '<div class="pc-row"><span>CRV</span><b>1 : '+n(tpD/slD,1)+' <small style="color:var(--muted)">(netto 1 : '+n(gainNet/lossNet,1)+')</small></b></div>'+
       '<div class="pc-row"><span>SL- / TP-Abstand</span><b>'+n(slD/E*100)+' % / '+n(tpD/E*100)+' %</b></div>'+
-      '<div class="pc-row"><span>Gebühren (Ein+Aus, bei TP)</span><b>'+n((feeIn+feeTP)/fx)+' €</b></div>'+
+      '<div class="pc-row"><span>Gebühren (Ein+Aus, bei TP)</span><b>'+n((feeIn+feeTP)/fx)+cur+'</b></div>'+
       '<div class="pc-row"><span>Liquidation ca.</span><b>'+n(liq,pd)+'</b></div>'+
       w;
   }
@@ -1532,7 +1554,7 @@ if(error)setMsg('⚠️ '+(/Invalid login/i.test(error.message)?'E-Mail oder Pas
   }
 
   const close=()=>{$('pc-modal').classList.remove('open');stopLive()};
-  $('pc-btn').onclick=()=>{$('pc-modal').classList.add('open');liveEntry=true;loadFx();startLive();if(!spec)loadSpec(sym());calc()};
+  $('pc-btn').onclick=()=>{$('pc-modal').classList.add('open');applyMode();liveEntry=true;loadFx();startLive();if(!spec)loadSpec(sym());calc()};
   $('pc-x').onclick=close;
   $('pc-modal').onclick=e=>{if(e.target.id==='pc-modal')close()};
   $('pc-ref').onclick=()=>{liveEntry=true;refresh()};
