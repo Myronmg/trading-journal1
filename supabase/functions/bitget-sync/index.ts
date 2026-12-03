@@ -2,7 +2,8 @@
 // Holt geschlossene Futures-Positionen (read-only) und gibt sie ans Journal zurück.
 // Echtgeld-Secrets: BITGET_API_KEY, BITGET_API_SECRET, BITGET_PASSPHRASE
 // Demo-Secrets:     BITGET_DEMO_API_KEY, BITGET_DEMO_API_SECRET, BITGET_DEMO_PASSPHRASE
-// Body: { since?: number, account?: "live" | "demo" }
+// Body: { since?: number, account?: "live" | "demo", open?: true }
+// Mit open: true kommen stattdessen die gerade laufenden Positionen zurück (inkl. TP/SL, falls gesetzt).
 
 const ALLOWED_USER = "8ac534c7-d4e7-4af9-931b-076f5197cf25"; // nur Myrons Account
 const ORIGINS = ["https://myronmg.github.io"];
@@ -131,8 +132,9 @@ async function v3(c: Creds, category: string, start: number, end: number): Promi
 
 // Fallback mit nur "Futures Orders"-Leserecht: /api/v2/mix/order/orders-history
 // Jede schließende Order = 1 Trade. Eröffnungsgebühren werden anteilig zugerechnet.
+// Wenn openOut übergeben wird, landen noch offene Restpositionen dort.
 // deno-lint-ignore no-explicit-any
-async function ordersFallback(c: Creds, productType: string, start: number, end: number): Promise<Pos[]> {
+async function ordersFallback(c: Creds, productType: string, start: number, end: number, openOut?: OpenPos[]): Promise<Pos[]> {
   // deno-lint-ignore no-explicit-any
   const raw: any[] = [];
   let cur = "";
@@ -187,7 +189,101 @@ async function ordersFallback(c: Creds, productType: string, start: number, end:
       if (b.size <= 1e-12) pend.delete(key);
     }
   }
+  if (openOut) {
+    for (const [key, b] of pend) {
+      if (b.size <= 1e-9) continue;
+      const [symbol, side] = key.split("|");
+      openOut.push({
+        id: "o" + symbol + side + b.open, symbol: sym(symbol), rawSymbol: symbol, productType, side,
+        entry: Math.round((b.notional / b.size) * 1e6) / 1e6, mark: 0, size: b.size,
+        upnl: 0, lev: 0, liq: 0, margin: 0, fees: b.fee, open: b.open, sl: 0, tp: 0,
+      });
+    }
+  }
   return out;
+}
+
+// ---- Offene Positionen ----
+type OpenPos = {
+  id: string; symbol: string; rawSymbol: string; productType: string; side: string;
+  entry: number; mark: number; size: number; upnl: number; lev: number; liq: number;
+  margin: number; fees: number; open: number; sl: number; tp: number;
+};
+
+const coinOf = (pt: string) => (pt.includes("USDC") ? (pt.startsWith("S") ? "SUSDC" : "USDC") : (pt.startsWith("S") ? "SUSDT" : "USDT"));
+
+// Braucht "Futures Positionen"-Leserecht
+async function openV2(c: Creds, productType: string): Promise<OpenPos[]> {
+  const d = await bg(c, "/api/v2/mix/position/all-position", { productType, marginCoin: coinOf(productType) });
+  // deno-lint-ignore no-explicit-any
+  return (Array.isArray(d) ? d : []).filter((x: any) => n(x.total) > 0).map((x: any) => ({
+    id: String(x.symbol) + "|" + String(x.holdSide) + "|" + n(x.cTime),
+    symbol: sym(x.symbol), rawSymbol: String(x.symbol), productType,
+    side: String(x.holdSide ?? "").toLowerCase(),
+    entry: n(x.openPriceAvg), mark: n(x.markPrice), size: n(x.total),
+    upnl: n(x.unrealizedPL), lev: n(x.leverage), liq: n(x.liquidationPrice),
+    margin: n(x.marginSize), fees: n(x.totalFee), open: n(x.cTime),
+    sl: n(x.stopLoss), tp: n(x.takeProfit),
+  }));
+}
+
+// Öffentlicher Ticker für den Mark-Preis (ohne Signatur)
+async function markOf(productType: string, symbol: string) {
+  try {
+    const r = await fetch(`${BASE}/api/v2/mix/market/ticker?productType=${productType}&symbol=${symbol}`);
+    const j = await r.json();
+    const t = j?.data?.[0];
+    return n(t?.markPrice ?? t?.lastPr);
+  } catch { return 0; }
+}
+
+// TP/SL-Orders (braucht nur Order-Leserecht) an die offenen Positionen hängen
+async function attachTpsl(c: Creds, productType: string, list: OpenPos[]) {
+  if (!list.length) return;
+  try {
+    const d = await bg(c, "/api/v2/mix/order/orders-plan-pending", { productType, planType: "profit_loss" });
+    for (const o of d?.entrustedList ?? []) {
+      const s = String(o.symbol), side = String(o.posSide ?? o.holdSide ?? "").toLowerCase();
+      const pt = String(o.planType ?? "");
+      const p = list.find((x) => x.rawSymbol === s && (!side || side === x.side));
+      if (!p) continue;
+      const trig = n(o.triggerPrice);
+      if (!trig) continue;
+      if (/loss/.test(pt) && !p.sl) p.sl = trig;
+      else if (/profit/.test(pt) && !p.tp) p.tp = trig;
+    }
+  } catch (e) { console.error("tpsl", productType, (e as Error).message); }
+}
+
+async function openPositions(c: Creds, demo: boolean) {
+  const types = demo
+    ? ["USDT-FUTURES", "USDC-FUTURES", "SUSDT-FUTURES", "SUSDC-FUTURES"]
+    : ["USDT-FUTURES", "USDC-FUTURES"];
+  const out: OpenPos[] = [];
+  const errors: string[] = [];
+  let ok = 0, mode = "positions";
+  for (const t of types) {
+    try { const l = await openV2(c, t); await attachTpsl(c, t, l); out.push(...l); ok++; }
+    catch (e) { errors.push(`pos ${t}: ${(e as Error).message}`); }
+  }
+  if (!ok) {
+    // Ohne Positions-Recht: offene Reste aus der Order-Historie der letzten 14 Tage
+    mode = "orders";
+    const end = Date.now(), start = end - 14 * DAY;
+    for (const t of types) {
+      try {
+        const l: OpenPos[] = [];
+        await ordersFallback(c, t, start, end, l);
+        for (const p of l) {
+          p.mark = await markOf(t, p.rawSymbol);
+          if (p.mark) p.upnl = Math.round((p.side === "short" ? p.entry - p.mark : p.mark - p.entry) * p.size * 100) / 100;
+        }
+        await attachTpsl(c, t, l);
+        out.push(...l); ok++;
+      } catch (e) { errors.push(`orders ${t}: ${(e as Error).message}`); }
+    }
+  }
+  return { open: out, ok, mode, errors };
 }
 
 async function userId(req: Request) {
@@ -218,6 +314,14 @@ Deno.serve(async (req) => {
         `${P}API_KEY, ${P}API_SECRET und ${P}PASSPHRASE in Supabase → Edge Functions → Secrets eintragen.`,
       missing: true,
     }, 500);
+  }
+
+  // Laufende Trades
+  if (body.open === true) {
+    const r = await openPositions(c, demo);
+    if (!r.ok) console.error("bitget-open errors", demo ? "demo" : "live", JSON.stringify(r.errors));
+    if (!r.ok) return json(req, { error: r.errors[0] ?? "Bitget nicht erreichbar", details: r.errors }, 502);
+    return json(req, { open: r.open, mode: r.mode, account: demo ? "demo" : "live", at: Date.now() });
   }
 
   const end = Date.now();
