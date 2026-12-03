@@ -1287,7 +1287,7 @@ if(error)setMsg('⚠️ '+(/Invalid login/i.test(error.message)?'E-Mail oder Pas
 .pc-ew input{flex:1;min-width:0}
 #pc-slmode{background:var(--card2);border:1px solid var(--border);border-radius:9px;color:var(--gold);font-size:15px;font-weight:700;padding:0 11px;cursor:pointer;min-width:40px}
 #pc-slchips{display:none;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}#pc-slchips::-webkit-scrollbar{display:none}
-#pc-ref{background:var(--card2);border:1px solid var(--border);border-radius:9px;color:var(--green);font-size:16px;padding:0 10px;cursor:pointer} #pc-levmax{background:var(--card2);border:1px solid var(--border);border-radius:9px;color:var(--muted);font-size:11px;font-weight:700;padding:0 8px;cursor:pointer} #pc-levmax.on{border-color:var(--green);color:var(--green)}
+#pc-ref{background:var(--card2);border:1px solid var(--border);border-radius:9px;color:var(--green);font-size:16px;padding:0 10px;cursor:pointer}
 .pc-crvlabel{font-size:11px;color:var(--muted);margin:10px 0 4px}
 #pc-out{margin-top:14px;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px}
 .pc-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px;border-bottom:1px solid var(--border)}
@@ -1302,7 +1302,7 @@ if(error)setMsg('⚠️ '+(/Invalid login/i.test(error.message)?'E-Mail oder Pas
 <button id="pc-btn" title="Positionsrechner">🧮</button>
 <div id="pc-modal">
   <div id="pc-box">
-    <h3><span>Positionsrechner <small style="font-size:11px;color:var(--muted);font-weight:500">v9 · Bitget</small></span><button id="pc-x">×</button></h3>
+    <h3><span>Positionsrechner <small style="font-size:11px;color:var(--muted);font-weight:500">v8 · Bitget</small></span><button id="pc-x">×</button></h3>
     <div id="pc-prop" style="display:none;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5;margin-bottom:10px"></div>
     <div id="pc-chips"></div>
     <input id="pc-coin" value="BTC" autocomplete="off" autocapitalize="characters" placeholder="Coin suchen, z.B. WIF">
@@ -1333,7 +1333,7 @@ if(error)setMsg('⚠️ '+(/Invalid login/i.test(error.message)?'E-Mail oder Pas
     </div>
     <div id="pc-slchips"></div>
     <div class="pc-grid" style="margin-top:8px">
-      <label>Hebel (x)<div class="pc-ew"><input id="pc-lev" type="text" inputmode="decimal" value="27"><button id="pc-levmax" type="button">MAX</button></div></label>
+      <label>Hebel (x)<input id="pc-lev" type="text" inputmode="decimal" value="27"></label>
       <label>Gebühr pro Seite (%)<input id="pc-fee" type="text" inputmode="decimal" value="0.06"></label>
       <label>EUR→USDT Kurs<input id="pc-fx" type="text" inputmode="decimal" value="1.08"></label>
     </div>
@@ -1345,7 +1345,7 @@ if(error)setMsg('⚠️ '+(/Invalid login/i.test(error.message)?'E-Mail oder Pas
 (()=>{
   const $=id=>document.getElementById(id);
   const keep=['pc-coin','pc-r','pc-crv','pc-lev','pc-fee','pc-fx'];
-  let levMax=true, slPct=false, dir='long', adj='tp', fxLoaded=false, liveEntry=true, timer=null, lastPrice=null, lastAt=0, busy=false;
+  let slPct=false, dir='long', adj='tp', fxLoaded=false, liveEntry=true, timer=null, lastPrice=null, lastAt=0, busy=false;
 
   try{
     const s=JSON.parse(localStorage.getItem('pc-v')||'{}');
@@ -1353,7 +1353,6 @@ if(error)setMsg('⚠️ '+(/Invalid login/i.test(error.message)?'E-Mail oder Pas
     if(s.dir)dir=s.dir;
     if(s.adj)adj=s.adj;
     if(s.slPct)slPct=true;
-    if(s.levMax===false)levMax=false;
     if(!s.lev27){$('pc-lev').value='27';}
   }catch(e){}
 
@@ -1389,7 +1388,7 @@ if(error)setMsg('⚠️ '+(/Invalid login/i.test(error.message)?'E-Mail oder Pas
   }
 
   function save(){
-    try{const old=JSON.parse(localStorage.getItem('pc-v')||'{}');const s={dir,adj,slPct,levMax,lev27:1};keep.forEach(i=>s[i]=$(i).value);if(isDemo()){s['pc-r']=old['pc-r'];s['pc-crv']=old['pc-crv'];}localStorage.setItem('pc-v',JSON.stringify(s))}catch(e){}
+    try{const old=JSON.parse(localStorage.getItem('pc-v')||'{}');const s={dir,adj,slPct,lev27:1};keep.forEach(i=>s[i]=$(i).value);if(isDemo()){s['pc-r']=old['pc-r'];s['pc-crv']=old['pc-crv'];}localStorage.setItem('pc-v',JSON.stringify(s))}catch(e){}
   }
 
   function chips(){
@@ -1415,7 +1414,7 @@ if(error)setMsg('⚠️ '+(/Invalid login/i.test(error.message)?'E-Mail oder Pas
       const d=(await r.json()).data;
       if(s!==sym()||!d||!d[0])return;
       const c=d[0], pp=+c.pricePlace;
-      spec={pp, tick:(+c.priceEndStep||1)*Math.pow(10,-pp), vp:+c.volumePlace, qs:+c.sizeMultiplier||Math.pow(10,-(+c.volumePlace)), min:+c.minTradeNum||0, fee:+c.takerFeeRate, maxLev:+c.maxLever||0};
+      spec={pp, tick:(+c.priceEndStep||1)*Math.pow(10,-pp), vp:+c.volumePlace, qs:+c.sizeMultiplier||Math.pow(10,-(+c.volumePlace)), min:+c.minTradeNum||0, fee:+c.takerFeeRate};
       if(spec.fee>0)$('pc-fee').value=plain(spec.fee*100,4);
       calc();
     }catch(e){}
@@ -1484,7 +1483,7 @@ if(error)setMsg('⚠️ '+(/Invalid login/i.test(error.message)?'E-Mail oder Pas
     save();
     const unit=base();
     const E=f($('pc-e').value), R=f($('pc-r').value), C=f($('pc-crv').value);
-    let L=f($('pc-lev').value)||1; const fee=(f($('pc-fee').value)||0)/100, fx=isDemo()?1:(f($('pc-fx').value)||1), cur=isDemo()?' USDT':' €';
+    const L=f($('pc-lev').value)||1, fee=(f($('pc-fee').value)||0)/100, fx=isDemo()?1:(f($('pc-fx').value)||1), cur=isDemo()?' USDT':' €';
     const long=dir==='long';
     if(!(E>0)) return err('Einstieg eingeben (oder Live-Kurs abwarten).');
     if(!(R>0)) return err('Max. Verlust eingeben.');
@@ -1514,10 +1513,6 @@ if(error)setMsg('⚠️ '+(/Invalid login/i.test(error.message)?'E-Mail oder Pas
     }
 
     const slD=Math.abs(E-SL), tpD=Math.abs(TP-E);
-    // MAX: höchster Hebel, bei dem die Liquidation sicher hinter dem Stop liegt (Puffer für Maintenance Margin)
-    const levCap=(spec&&spec.maxLev)||125;
-    if(levMax){L=Math.max(1,Math.min(levCap,Math.floor(1/(1.2*slD/E+0.005))));$('pc-lev').value=String(L);}
-    $('pc-levmax').classList.toggle('on',levMax);
     const qRaw=rU/slD;
     const qty=rq(qRaw);
     if(!(qty>0)||(spec&&qty<spec.min)) return err('Menge unter Bitget-Minimum ('+(spec?spec.min:0)+' '+unit+') – Risiko erhöhen oder Stop enger.');
@@ -1532,7 +1527,6 @@ if(error)setMsg('⚠️ '+(/Invalid login/i.test(error.message)?'E-Mail oder Pas
     if(long?SL<=liq:SL>=liq) w+='<div class="pc-warn">⚠️ Stop liegt hinter der Liquidation (~'+n(liq,pd)+'). Hebel runter!</div>';
     if(feeIn+feeSL>lossU*0.3) w+='<div class="pc-warn">⚠️ Gebühren sind '+n((feeIn+feeSL)/lossU*100,0)+' % deines Risikos – Stop ist sehr eng.</div>';
     if(spec&&qty<qRaw*0.9) w+='<div class="pc-warn">Menge auf Bitget-Schritt ('+spec.qs+') abgerundet – Risiko daher etwas kleiner.</div>';
-    if(levMax) w+='<div class="pc-warn" style="color:var(--muted)">Hebel MAX: höchster Hebel, bei dem die Liquidation sicher hinter deinem Stop liegt'+(L<levCap?' (Bitget erlaubt '+levCap+'x – mehr würde dich vor dem SL liquidieren)':'')+'. Dein Risiko bleibt '+n(R)+cur+'.</div>';
     w+='<div class="pc-warn" style="color:var(--muted)">'+(spec?'Preise & Menge auf Bitget-Schritte gerundet. ':'')+'Liq. ist eine Schätzung – die echte liegt etwas näher.</div>';
 
     $('pc-out').innerHTML=
@@ -1564,8 +1558,6 @@ if(error)setMsg('⚠️ '+(/Invalid login/i.test(error.message)?'E-Mail oder Pas
   $('pc-x').onclick=close;
   $('pc-modal').onclick=e=>{if(e.target.id==='pc-modal')close()};
   $('pc-ref').onclick=()=>{liveEntry=true;refresh()};
-  $('pc-levmax').onclick=()=>{levMax=!levMax;calc()};
-  $('pc-lev').addEventListener('input',()=>{levMax=false;$('pc-levmax').classList.remove('on')});
   $('pc-e').addEventListener('input',()=>{liveEntry=false;liveText()});
   $('pc-coin').addEventListener('change',()=>{$('pc-coin').value=base();chips();$('pc-sl').value='';$('pc-tp').value='';$('pc-e').value='';lastPrice=null;$('pc-live').textContent='Lade Kurs…';$('pc-live').className='';liveEntry=true;startLive();loadSpec(sym())});
   $('pc-crv').addEventListener('input',syncFromCrv);
