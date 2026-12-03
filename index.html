@@ -332,12 +332,13 @@ const isoOf=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+St
 const todayISO=()=>isoOf(new Date());
 const pnlHtml=v=>{const s=Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}),i=s.lastIndexOf(".");
 return (v<0?"-":"+")+s.slice(0,i)+'<span class="dec">'+s.slice(i)+'</span>';};
-let S={trades:[],startBalance:600000,name:"Myron",theme:"auto",notes:{},view:"dash",filter:"all",range:"all",from:"",to:"",month:new Date(),updatedAt:0};
+let S={trades:[],startBalance:600000,name:"Myron",theme:"auto",notes:{},view:"dash",acct:"live",filter:"all",range:"all",from:"",to:"",month:new Date(),updatedAt:0};
 let draft=null, tickerIdx=0, tickerTimer=null;
 /* ---------- speicher ---------- */
 function load(){
 try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);
 S.trades=s.trades||[];S.startBalance=s.startBalance??600000;S.name=s.name||"Myron";S.theme=s.theme||"auto";S.notes=s.notes||{};S.updatedAt=s.updatedAt||0;}}catch(e){}
+try{S.acct=localStorage.getItem("fundedbook:acct")==="demo"?"demo":"live";}catch(e){}
 try{localStorage.removeItem("fundedbook:sync");localStorage.removeItem("fundedbook:shotq");}catch(e){}
 }
 function save(touch){
@@ -423,6 +424,10 @@ const lb=document.getElementById("lightbox"),img=document.getElementById("lbimg"
 img.classList.remove("zoom");img.removeAttribute("src");lb.hidden=false;
 getShot(id).then(function(d){if(d)img.src=d;});
 }
+/* ---------- konto: echt / demo ---------- */
+function TR(){return S.trades.filter(t=>S.acct==="demo"?!!t.demo:!t.demo);}
+function SB(){return S.acct==="demo"?(Number(S.notes._demoBal)||50000):S.startBalance;}
+function hasDemo(){return S.acct==="demo"||S.trades.some(t=>t.demo)||!!S.notes._demoOn;}
 /* ---------- zeitraum + kennzahlen ---------- */
 function inRange(t){
 const r=S.range,d=t.date,n=new Date();
@@ -461,7 +466,7 @@ const planN=t.filter(x=>x.plan).length;
 const adherence=t.length?planN/t.length*100:0;
 const edge={"Trefferquote":clamp(wins.length/(t.length||1)*100*1.6),"Profit-Faktor":clamp(pf/3*100),
 "Ø G/V":clamp(wl/2*100),"Erholung":clamp(rf/5*100),
-"Max. DD":clamp(100-maxDD/(S.startBalance*0.08||1)*100),"Konstanz":clamp(100-cv*45)};
+"Max. DD":clamp(100-maxDD/(SB()*0.08||1)*100),"Konstanz":clamp(100-cv*45)};
 const edgeScore=Object.keys(edge).reduce((a,k)=>a+edge[k],0)/6;
 const since=new Date();since.setDate(since.getDate()-7);
 const week=t.filter(x=>new Date(x.date)>=since);
@@ -567,7 +572,7 @@ return '<svg width="52" height="52" viewBox="0 0 48 48" style="flex:0 0 auto"><c
 function tickerItems(m){
 const it=[];
 it.push(["Netto-Gewinn",usd(m.net,0),m.net>=0?"var(--green)":"var(--red)"]);
-it.push(["Kontostand",usd(S.startBalance+m.net,0),null]);
+it.push([S.acct==="demo"?"Demo-Kontostand":"Kontostand",usd(SB()+m.net,0),null]);
 if(m.t.length){
 it.push(["Trefferquote",m.winRate.toFixed(1)+" %",null]);
 it.push(["Profit-Faktor",m.pf>=99?"∞":m.pf.toFixed(2),m.pf>=1.5?"var(--green)":null]);
@@ -657,8 +662,8 @@ return '<div class="srow"><div class="sgrid"><div class="nm"><i class="dot" styl
 }
 function viewDash(m,mAll){
 const td=todayISO();
-const todayNet=S.trades.filter(t=>t.date===td).reduce((s,t)=>s+t.pnl,0);
-const doc=S.trades.filter(t=>t.why&&t.why!==NOTE_FALLBACK).length;
+const todayNet=TR().filter(t=>t.date===td).reduce((s,t)=>s+t.pnl,0);
+const doc=TR().filter(t=>t.why&&t.why!==NOTE_FALLBACK).length;
 const pos=m.net>=0, avg=m.t.length?m.net/m.t.length:0;
 const kpi=(k,v,c,s)=>'<div class="card kpi"><div class="sec">'+k+'</div><div class="v mono" style="color:'+(c||"var(--text)")+'">'+v+'</div><div class="s mono">'+s+'</div></div>';
 const sess='<div class="card">'+
@@ -666,12 +671,14 @@ const sess='<div class="card">'+
 '<span style="display:flex;gap:10px;align-items:center"><span class="sec">'+new Date().toLocaleDateString("de-DE",{day:"numeric",month:"short"})+'</span>'+
 '<button class="btn onlymob" style="padding:5px 10px" data-action="view" data-v="settings" aria-label="Einstellungen">⚙</button></span></div>'+
 '<div class="sessrow"><div><div class="hello2">'+introGruss()+', <span class="serif">'+esc(S.name)+'</span>.</div>'+
-'<div class="sec" style="margin-top:8px"><span id="clock"></span> · '+S.trades.length+' Trades erfasst</div></div>'+
+'<div class="sec" style="margin-top:8px"><span id="clock"></span> · '+TR().length+(S.acct==="demo"?' Demo-Trades':' Trades')+' erfasst</div></div>'+
 '<div style="display:flex;gap:26px"><div class="stat2"><div class="sec">Netto heute</div><div class="v mono" style="color:'+(todayNet>=0?"var(--green)":"var(--red)")+'">'+sgn(todayNet)+'</div></div>'+
-'<div class="stat2"><div class="sec">Dokumentiert</div><div class="v mono">'+doc+'/'+S.trades.length+'</div></div></div></div>'+
+'<div class="stat2"><div class="sec">Dokumentiert</div><div class="v mono">'+doc+'/'+TR().length+'</div></div></div></div>'+
 '<div class="noteform"><input id="sessNote" placeholder="Gedanken zur heutigen Session festhalten" value="'+esc(S.notes[td]||"")+'">'+
 '<button class="btn primary" id="sessBtn" data-action="sessSave">Festhalten</button></div></div>';
-const rng='<div class="rngrow"><span class="sec hm">Zeitraum</span><div class="rng">'+
+const acc=hasDemo()?'<div class="rngrow" style="margin-bottom:8px"><span class="sec hm">Konto</span><div class="rng">'+
+[["live","Echtgeld"],["demo","Demo"]].map(o=>'<button data-action="acct" data-v="'+o[0]+'" class="'+(S.acct===o[0]?"on":"")+'">'+o[1]+'</button>').join("")+'</div></div>':"";
+const rng=acc+'<div class="rngrow"><span class="sec hm">Zeitraum</span><div class="rng">'+
 RANGES.map(r=>'<button data-action="range" data-v="'+r[0]+'" class="'+(S.range===r[0]?"on":"")+'">'+r[1]+'</button>').join("")+'</div>'+
 '<button class="btn tiny" data-action="perfcard">Performance-Card</button></div>'+
 (S.range==="custom"?'<div class="grid g2" style="margin-top:8px"><input type="date" data-field="from" value="'+esc(S.from)+'"><input type="date" data-field="to" value="'+esc(S.to)+'"></div>':"");
@@ -706,7 +713,7 @@ return '<div class="trade">'+
 '<div class="tmeta">'+
 '<span class="tgrade" style="color:'+GRADE_COLOR[t.grade]+'">'+t.grade+'</span>'+
 '<button class="schip'+(no?' snone':'')+'" data-action="pickStrat" data-v="'+t.id+'">'+(no?'+ Strategie':'<i style="background:'+(st?st.color:"var(--muted)")+'"></i>'+esc(t.model))+'</button>'+
-(t.bg?'<span class="chip">Bitget</span>':"")+
+(t.bg?'<span class="chip">Bitget'+(t.demo?' Demo':'')+'</span>':(t.demo?'<span class="chip">Demo</span>':""))+
 (t.bgNew?'<span class="chip" style="color:var(--gold)">Noch bewerten</span>':"")+flags+
 '<span class="tact"><button class="ibtn" data-action="edit" data-v="'+t.id+'" aria-label="Trade bearbeiten">✎</button>'+
 '<button class="ibtn" data-action="del" data-v="'+t.id+'" aria-label="Trade löschen">✕</button></span></div>'+
@@ -838,13 +845,15 @@ return '<div class="sechead" style="margin:6px 2px 12px"><span class="sec">Einst
 '<button class="btn" data-action="import">Backup importieren</button>'+
 '<button class="btn" data-action="reset">Zurücksetzen</button></div>'+
 '<div class="row" style="margin-top:12px"><span class="sm muted">Startkapital</span>'+
-'<input class="mono" style="width:130px;text-align:right;padding:6px 8px" type="number" data-field="startBalance" value="'+S.startBalance+'"></div></div>';
+'<input class="mono" style="width:130px;text-align:right;padding:6px 8px" type="number" data-field="startBalance" value="'+S.startBalance+'"></div>'+
+(hasDemo()?'<div class="row" style="margin-top:8px"><span class="sm muted">Startkapital Demo</span>'+
+'<input class="mono" style="width:130px;text-align:right;padding:6px 8px" type="number" data-field="demoBal" value="'+(Number(S.notes._demoBal)||50000)+'"></div>':'')+'</div>';
 }
 /* ---------- modals ---------- */
 function showModal(html){document.getElementById("sheet").innerHTML=html;document.getElementById("modal").hidden=false;}
 function closeModal(){document.getElementById("modal").hidden=true;}
 function openDay(k){
-const list=S.trades.filter(t=>t.date===k),net=list.reduce((s,t)=>s+t.pnl,0);
+const list=TR().filter(t=>t.date===k),net=list.reduce((s,t)=>s+t.pnl,0);
 const d=new Date(k+"T12:00:00");
 showModal('<div class="sec">Tag</div>'+
 '<div style="font-size:19px;margin:4px 0 10px">'+d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+'</div>'+
@@ -858,9 +867,9 @@ list.map(t=>'<div class="row"><span class="sm">'+esc(t.symbol)+' <span style="co
 '<button class="btn" data-action="closeModal">Schließen</button></div>');
 }
 function openPerf(){
-const m=metrics(S.trades.filter(inRange));
+const m=metrics(TR().filter(inRange));
 const st=(k,v)=>'<div><div class="sec">'+k+'</div><div class="mono" style="font-size:15px;margin-top:4px">'+v+'</div></div>';
-showModal('<div class="perf"><div class="sec">Performance · '+esc(rangeLabel())+'</div>'+
+showModal('<div class="perf"><div class="sec">Performance'+(S.acct==="demo"?' · Demo':'')+' · '+esc(rangeLabel())+'</div>'+
 '<div class="hello2" style="margin:10px 0 2px;font-size:22px"><span class="serif">'+esc(S.name)+'</span></div>'+
 '<div class="mono" style="font-size:34px;letter-spacing:-.02em;margin:6px 0 14px;color:'+(m.net>=0?"var(--green)":"var(--red)")+'">'+sgn(m.net)+'</div>'+
 '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px">'+
@@ -871,8 +880,8 @@ areaChart(m.curve,110,"eqp")+
 }
 /* ---------- render ---------- */
 function render(){
-const mAll=metrics(S.trades);
-const m=S.view==="dash"?metrics(S.trades.filter(inRange)):mAll;
+const mAll=metrics(TR());
+const m=S.view==="dash"?metrics(TR().filter(inRange)):mAll;
 const body=S.view==="dash"?viewDash(m,mAll):S.view==="trades"?viewTrades(mAll):S.view==="strat"?viewStrat(mAll)
 :S.view==="stats"?viewStats(mAll):S.view==="settings"?viewSettings():viewForm();
 document.getElementById("app").innerHTML=body;
@@ -915,6 +924,7 @@ const a=el.dataset.action,v=el.dataset.v;
 if(a==="view"){S.view=v;if(v==="new")draft=null;tickerIdx=0;window.scrollTo(0,0);}
 else if(a==="theme"){S.theme=v;save();applyTheme();}
 else if(a==="filter")S.filter=v;
+else if(a==="acct"){S.acct=v==="demo"?"demo":"live";try{localStorage.setItem("fundedbook:acct",S.acct);}catch(e){}tickerIdx=0;}
 else if(a==="range"){S.range=v;if(v==="custom"&&!S.from&&!S.to){const n=new Date();S.from=isoOf(new Date(n.getFullYear(),n.getMonth(),1));S.to=todayISO();}}
 else if(a==="prevMonth")S.month=new Date(S.month.getFullYear(),S.month.getMonth()-1,1);
 else if(a==="nextMonth")S.month=new Date(S.month.getFullYear(),S.month.getMonth()+1,1);
@@ -968,6 +978,7 @@ const obj=Object.assign({},draft,{id:ed||Date.now(),plan:draft.plan!==false,shot
 pnl:Number(draft.pnl),r:draft.r===""?null:Number(draft.r),
 model:draft.model||"Kein Modell",why:draft.why||NOTE_FALLBACK});
 delete obj._edit;delete obj._orig;delete obj.bgNew;
+if(!ed&&S.acct==="demo")obj.demo=true;
 if(ed){const gone=orig.filter(id=>shots.indexOf(id)<0);if(gone.length)deleteShots(gone);
 S.trades=S.trades.map(t=>t.id===ed?obj:t);}
 else S.trades.push(obj);
@@ -983,6 +994,7 @@ document.addEventListener("input",function(e){
 const el=e.target.closest("[data-field]");if(!el)return;
 const f=el.dataset.field,v=el.value;
 if(f==="startBalance"){S.startBalance=Number(v)||0;save();return;}
+if(f==="demoBal"){S.notes._demoBal=Number(v)||0;save();return;}
 if(f==="name"){S.name=v;save();return;}
 if(f==="from"||f==="to")return;
 if(draft)draft[f]=v;
@@ -990,7 +1002,7 @@ if(draft)draft[f]=v;
 document.addEventListener("change",function(e){
 const el=e.target.closest("[data-field]");if(!el)return;
 const f=el.dataset.field;
-if(f==="startBalance"){render();startTicker();}
+if(f==="startBalance"||f==="demoBal"){render();startTicker();}
 if((f==="from"||f==="to")){S[f]=el.value;render();startTicker();}
 if(f==="date"&&draft){draft.date=el.value;render();startTicker();}
 });
@@ -1143,37 +1155,50 @@ const BG={busy:false,auto:false,msg:'',err:false};
 function bgMsg(t,err){BG.msg=t;BG.err=!!err;const el=document.getElementById('bg-status');if(el){el.textContent=t;el.style.color=err?'var(--red)':'var(--muted)';}}
 function bgSession(ts){const d=new Date(ts),h=d.getHours()+d.getMinutes()/60;
 return h>=8&&h<14?'London':h>=14&&h<18?'NY AM':(h>=18||h<1)?'NY PM':'Asia';}
-function bgTrade(p,i){
-return{id:(p.close||Date.now())+i,date:isoOf(new Date(p.close)),symbol:p.symbol||'?',dir:p.side==='short'?'SHORT':'LONG',
+function bgTrade(p,i,demo){
+const t={id:(p.close||Date.now())+i+(demo?7:0),date:isoOf(new Date(p.close)),symbol:p.symbol||'?',dir:p.side==='short'?'SHORT':'LONG',
 session:bgSession(p.open||p.close),grade:'B',model:'Kein Modell',pnl:Math.round(Number(p.pnl||0)*100)/100,r:null,plan:true,
 tags:[],shots:[],why:NOTE_FALLBACK,bgNew:true,
-bg:{id:String(p.id),entry:p.entry,exit:p.exit,size:p.size,fees:Math.round(Number(p.fees||0)*100)/100,open:p.open,close:p.close}};
+bg:{id:(demo?'d':'')+String(p.id),entry:p.entry,exit:p.exit,size:p.size,fees:Math.round(Number(p.fees||0)*100)/100,open:p.open,close:p.close}};
+if(demo)t.demo=true;return t;
+}
+async function bgFetch(acc,token){
+const demo=acc==='demo';
+const skip=new Set((Array.isArray(S.notes._bitgetSkip)?S.notes._bitgetSkip:[]).map(String));
+const have=new Set(S.trades.filter(t=>t.bg).map(t=>String(t.bg.id)));
+const last=S.trades.reduce((m,t)=>t.bg&&!!t.demo===demo&&t.bg.close>m?t.bg.close:m,0);
+const since=last?last-3*86400000:Date.now()-30*86400000;
+const r=await fetch(BG_FN,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':BG_PUB},body:JSON.stringify({since:since,account:acc})});
+const j=await r.json().catch(()=>({}));
+if(!r.ok){const e=new Error(j.error||('HTTP '+r.status));e.missing=!!j.missing;throw e;}
+return (j.positions||[]).filter(p=>{const id=(demo?'d':'')+String(p.id);return !have.has(id)&&!skip.has(id);}).map((p,i)=>bgTrade(p,i,demo));
 }
 async function bitgetImport(silent){
 if(!SY.user){bgMsg('Erst oben bei Synchronisierung einloggen.',true);return;}
 if(BG.busy)return;BG.busy=true;bgMsg('Hole Trades von Bitget…');
+const parts=[],errs=[];let add=[],flag=false;
 try{
-const skip=new Set((Array.isArray(S.notes._bitgetSkip)?S.notes._bitgetSkip:[]).map(String));
-const have=new Set(S.trades.filter(t=>t.bg).map(t=>String(t.bg.id)));
-const last=S.trades.reduce((m,t)=>t.bg&&t.bg.close>m?t.bg.close:m,0);
-const since=last?last-3*86400000:Date.now()-30*86400000;
 const {data}=await sb.auth.getSession();const s=data&&data.session;
 if(!s)throw new Error('Nicht eingeloggt');
-const r=await fetch(BG_FN,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+s.access_token,'apikey':BG_PUB},body:JSON.stringify({since:since})});
-const j=await r.json().catch(()=>({}));
-if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
-const add=(j.positions||[]).filter(p=>!have.has(String(p.id))&&!skip.has(String(p.id))).map(bgTrade);
-if(add.length){S.trades=S.trades.concat(add);save();if(S.view!=='new'){render();startTicker();}}
-bgMsg((add.length?'✓ '+add.length+' neue'+(add.length===1?'r Trade':' Trades')+' importiert':'✓ Keine neuen Trades')+' · '+tm(Date.now()));
+for(const acc of ['live','demo']){
+const lbl=acc==='demo'?'Demo':'Echtgeld';
+try{const a=await bgFetch(acc,s.access_token);add=add.concat(a);parts.push(lbl+': '+(a.length?a.length+' neu':'nichts Neues'));if(acc==='demo'&&!S.notes._demoOn){S.notes._demoOn=true;flag=true;}}
+catch(e){const m=e.message||String(e);
+if(e.missing&&acc==='demo'){if(!silent)parts.push('Demo: noch keine Keys hinterlegt');}
+else if(!(silent&&(e.missing||/berechtigt/.test(m))))errs.push(lbl+': '+m);}
+}
+if(add.length||flag){S.trades=S.trades.concat(add);save();if(S.view!=='new'){render();startTicker();}}
+if(errs.length)bgMsg('⚠️ '+errs.join(' · ')+(parts.length?' · '+parts.join(' · '):''),true);
+else bgMsg(parts.length?'✓ '+parts.join(' · ')+' · '+tm(Date.now()):'');
 }catch(e){
 const m=e.message||String(e);
-if(silent&&/Keys fehlen|berechtigt/.test(m))bgMsg('');else bgMsg('⚠️ '+m,true);
+if(silent&&/berechtigt/.test(m))bgMsg('');else bgMsg('⚠️ '+m,true);
 }finally{BG.busy=false;}
 }
 function bgCard(){
 if(!SY.user)return '';
 return '<div class="card" style="margin-bottom:10px"><div class="lbl">Bitget</div>'+
-'<div class="sm muted" style="line-height:1.6;margin-bottom:6px">Holt geschlossene Futures-Positionen automatisch beim Öffnen (letzte 30 Tage beim ersten Mal). Note, Tags und WARUM trägst du danach per ✎ nach.</div>'+
+'<div class="sm muted" style="line-height:1.6;margin-bottom:6px">Holt geschlossene Futures-Positionen von deinem Echtgeld- und Demo-Konto automatisch beim Öffnen (letzte 30 Tage beim ersten Mal). Demo-Trades landen getrennt – oben auf dem Dashboard zwischen „Echtgeld“ und „Demo“ umschalten.</div>'+
 '<div class="sm" id="bg-status" style="line-height:1.6;margin-bottom:10px;color:'+(BG.err?'var(--red)':'var(--muted)')+'">'+esc(BG.msg||'')+'</div>'+
 '<button class="btn" data-bitget="now">Jetzt von Bitget holen</button></div>';
 }
