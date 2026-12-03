@@ -426,7 +426,7 @@ getShot(id).then(function(d){if(d)img.src=d;});
 }
 /* ---------- konto: echt / demo ---------- */
 function TR(){return S.trades.filter(t=>S.acct==="demo"?!!t.demo:!t.demo);}
-function SB(){return S.acct==="demo"?(Number(S.notes._demoBal)||50000):S.startBalance;}
+function SB(){return S.acct==="demo"?(Number(S.notes._demoBal)||10000):S.startBalance;}
 function hasDemo(){return S.acct==="demo"||S.trades.some(t=>t.demo)||!!S.notes._demoOn;}
 /* ---------- zeitraum + kennzahlen ---------- */
 function inRange(t){
@@ -847,7 +847,7 @@ return '<div class="sechead" style="margin:6px 2px 12px"><span class="sec">Einst
 '<div class="row" style="margin-top:12px"><span class="sm muted">Startkapital</span>'+
 '<input class="mono" style="width:130px;text-align:right;padding:6px 8px" type="number" data-field="startBalance" value="'+S.startBalance+'"></div>'+
 (hasDemo()?'<div class="row" style="margin-top:8px"><span class="sm muted">Startkapital Demo</span>'+
-'<input class="mono" style="width:130px;text-align:right;padding:6px 8px" type="number" data-field="demoBal" value="'+(Number(S.notes._demoBal)||50000)+'"></div>':'')+'</div>';
+'<input class="mono" style="width:130px;text-align:right;padding:6px 8px" type="number" data-field="demoBal" value="'+(Number(S.notes._demoBal)||10000)+'"></div>':'')+'</div>';
 }
 /* ---------- modals ---------- */
 function showModal(html){document.getElementById("sheet").innerHTML=html;document.getElementById("modal").hidden=false;}
