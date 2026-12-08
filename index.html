@@ -875,7 +875,7 @@ return '<button data-action="openState" data-v="'+o[0]+'" class="'+(on?"on":"")+
 '<div class="field"><div class="lbl">&nbsp;</div><div class="sm muted" style="line-height:1.5">Ergebnis trägst du ein, wenn der Trade zu ist – auf dem Dashboard auf „Schließen“ tippen.</div></div>'
 :
 '<div class="field"><div class="lbl">Gewinn / Verlust in $</div><input class="mono" type="number" inputmode="decimal" data-field="pnl" value="'+d.pnl+'" placeholder="1250"></div>'+
-'<div class="field"><div class="lbl">R-Multiple</div><input class="mono" type="number" step="0.1" inputmode="decimal" data-field="r" value="'+d.r+'" placeholder="1"></div>')+
+'<div class="field"><div class="lbl">R-Multiple'+(isDemoDraft(d)?' · Demo: P&amp;L = R × '+demoRisk():'')+'</div><input class="mono" type="number" step="0.1" inputmode="decimal" data-field="r" value="'+d.r+'" placeholder="1"></div>')+
 '<div class="field" style="grid-column:1/-1"><div class="lbl">Strategie</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+stratChips(d.model,"set")+'</div></div>'+
 '<div class="field"><div class="lbl">Ausführungs-Note</div><div class="seg">'+
 GRADES.map(g=>'<button data-action="set" data-k="grade" data-v="'+g+'" class="mono '+(d.grade===g?"on":"")+'" style="'+
@@ -1057,6 +1057,8 @@ if(draft.open){obj.open=true;obj.pnl=0;obj.r=null;obj.entry=num(draft.entry)||nu
 obj.openAt=draft.openAt||Date.now();}
 else{delete obj.open;delete obj.openAt;}
 if(!ed&&S.acct==="demo")obj.demo=true;
+// Demo ab 08.12.2026: Bitget nimmt manchmal die falsche Lotgröße -> P&L = R x Risiko (0,5 % vom Demo-Konto)
+if(obj.demo&&!obj.open&&obj.r!=null&&obj.date>="2026-12-08"){if(obj.pnlRaw==null)obj.pnlRaw=obj.pnl;obj.pnl=Math.round(obj.r*demoRisk()*100)/100;}
 if(ed){const gone=orig.filter(id=>shots.indexOf(id)<0);if(gone.length)deleteShots(gone);
 S.trades=S.trades.map(t=>t.id===ed?obj:t);}
 else S.trades.push(obj);
@@ -1284,6 +1286,8 @@ return '<div class="card" style="margin-bottom:10px"><div class="lbl">Bitget</di
 }
 document.addEventListener('click',function(e){if(e.target.closest('[data-bitget]'))bitgetImport(false);});
 
+function demoRisk(){return Math.round((Number(S.notes._demoBal)||10000)*0.005);}
+function isDemoDraft(d){return d&&(d.demo||(!d._edit&&S.acct==="demo"));}
 /* ---- Laufende Trades von Bitget (alle 15 s, solange das Dashboard offen ist) ---- */
 const LV={busy:false,ids:null};
 async function pollOpen(force){
