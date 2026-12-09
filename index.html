@@ -358,6 +358,9 @@ function save(touch){
 if(touch!==false)S.updatedAt=Date.now();
 try{localStorage.setItem(KEY,JSON.stringify({trades:S.trades,startBalance:S.startBalance,name:S.name,theme:S.theme,notes:S.notes,updatedAt:S.updatedAt}));}catch(e){}
 }
+/* Demo-P&L-Regel (global, wird im Formular und beim Speichern gebraucht) */
+function demoRisk(){return Math.round((Number(S.notes._demoBal)||10000)*0.005);}
+function isDemoDraft(d){return d&&(d.demo||(!d._edit&&S.acct==="demo"));}
 function applyTheme(){
 const light=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches;
 const eff=S.theme==="auto"?(light?"light":"dark"):S.theme;
@@ -1286,8 +1289,6 @@ return '<div class="card" style="margin-bottom:10px"><div class="lbl">Bitget</di
 }
 document.addEventListener('click',function(e){if(e.target.closest('[data-bitget]'))bitgetImport(false);});
 
-function demoRisk(){return Math.round((Number(S.notes._demoBal)||10000)*0.005);}
-function isDemoDraft(d){return d&&(d.demo||(!d._edit&&S.acct==="demo"));}
 /* ---- Laufende Trades von Bitget (alle 15 s, solange das Dashboard offen ist) ---- */
 const LV={busy:false,ids:null};
 async function pollOpen(force){
