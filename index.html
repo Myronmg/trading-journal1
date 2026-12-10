@@ -1142,7 +1142,10 @@ obj.openAt=draft.openAt||Date.now();}
 else{delete obj.open;delete obj.openAt;}
 if(!ed&&S.acct==="demo")obj.demo=true;
 // Demo ab 08.12.2026: Bitget nimmt manchmal die falsche Lotgröße -> P&L = R x Risiko (0,5 % vom Demo-Konto)
-if(obj.demo&&!obj.open&&obj.r!=null&&obj.date>="2026-12-08"){if(obj.pnlRaw==null)obj.pnlRaw=obj.pnl;obj.pnl=Math.round(obj.r*demoRisk()*100)/100;}
+if(obj.demo&&!obj.open&&obj.r!=null&&obj.date>="2026-12-08"){if(obj.pnlRaw==null)obj.pnlRaw=obj.pnl;
+// Verlust bei Bitget aber positives R eingetragen -> SL getroffen = -1R; Gewinn mit negativem R -> Vorzeichen drehen
+if(obj.pnlRaw<0&&obj.r>0)obj.r=-1;else if(obj.pnlRaw>0&&obj.r<0)obj.r=Math.abs(obj.r);
+obj.pnl=Math.round(obj.r*demoRisk()*100)/100;}
 if(ed){const gone=orig.filter(id=>shots.indexOf(id)<0);if(gone.length)deleteShots(gone);
 S.trades=S.trades.map(t=>t.id===ed?obj:t);}
 else S.trades.push(obj);
