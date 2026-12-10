@@ -71,6 +71,22 @@ padding:8px 10px;border:1px solid var(--border);background:transparent;color:var
 .kpi .v{font-size:22px;margin:8px 0 6px;font-weight:500;letter-spacing:-.01em}
 .kpi .s{font-size:9.5px;color:var(--muted);line-height:1.4}
 .ringk{display:flex;align-items:center;gap:12px}
+.khead{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.rpill{font:600 10.5px ui-monospace,"SF Mono",Menlo,monospace;padding:3px 7px;border-radius:99px;white-space:nowrap}
+.rpill.up{color:var(--green);background:rgba(var(--greenrgb),.13)}
+.rpill.dn{color:var(--red);background:rgba(var(--redrgb),.13)}
+.rtop{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 10px;margin:4px 0 16px}
+.rtop .big{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.rtop .v{font-size:16px;margin-top:5px}
+.rtop .s{font-size:10.5px;color:var(--muted);margin-top:3px}
+.ryear{margin-top:12px}
+.ryear .yh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.rgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.rcell{border-radius:8px;border:1px solid var(--border);padding:6px 4px;text-align:center;min-width:0}
+.rcell b{display:block;font:500 9px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.rcell span{display:block;font-size:11px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcell.na{opacity:.35;border-style:dashed}
+@media(min-width:760px){.rtop{grid-template-columns:1.3fr 1fr 1fr 1fr}.rgrid{grid-template-columns:repeat(12,1fr);gap:6px}.rcell{padding:8px 4px}.rcell span{font-size:12px}}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal.head{margin-bottom:4px;text-align:center}
 .cell{min-height:54px;border-radius:8px;background:var(--card);border:1px solid var(--border);padding:4px;
@@ -538,6 +554,70 @@ return{t:t,net:net,nw:wins.length,nl:losses.length,gp:gp,gl:gl,winRate:t.length?
 dayWin:dayWin,curve:curve,maxDD:maxDD,streak:streak,planN:planN,adherence:adherence,edge:edge,edgeScore:edgeScore,
 dayMap:dayMap,dayCnt:dayCnt,tradeDays:days.length,week:week,weekNet:week.reduce((s,x)=>s+x.pnl,0)};
 }
+/* ---------- Rendite ---------- */
+const pct=(n,d=2)=>n==null||!isFinite(n)?"–":(n>0?"+":n<0?"-":"")+Math.abs(n).toFixed(d)+"%";
+function rangeStart(){
+const r=S.range,n=new Date();
+if(r==="today")return todayISO();
+if(r==="week"){n.setDate(n.getDate()-((n.getDay()+6)%7));return isoOf(n);}
+if(r==="month")return todayISO().slice(0,7)+"-01";
+if(r==="30d"){n.setDate(n.getDate()-30);return isoOf(n);}
+if(r==="custom")return S.from||"";
+return "";
+}
+/* Rendite im gewählten Zeitraum, bezogen auf den Kontostand zu Beginn des Zeitraums */
+function rangeReturn(net){
+const st=rangeStart();
+const base=SB()+(st?TR().filter(t=>t.date<st).reduce((s,t)=>s+t.pnl,0):0);
+return base>0?net/base*100:null;
+}
+function totalReturn(net){return SB()>0?net/SB()*100:null;}
+function rpill(v){return v==null?"":'<span class="rpill '+(v>=0?"up":"dn")+'">'+pct(v)+'</span>';}
+/* Monatsrenditen: jeder Monat bezogen auf den Kontostand am Monatsanfang */
+function monthlyReturns(){
+const t=TR();if(!t.length||SB()<=0)return null;
+const net=new Map();t.forEach(x=>{const k=x.date.slice(0,7);net.set(k,(net.get(k)||0)+x.pnl);});
+const keys=Array.from(net.keys()).sort(),first=keys[0],now=todayISO().slice(0,7),last=keys[keys.length-1]>now?keys[keys.length-1]:now;
+let y=+first.slice(0,4),mo=+first.slice(5,7),bal=SB();const months=[];
+while(true){const k=y+"-"+String(mo).padStart(2,"0");if(k>last)break;
+const n=net.get(k)||0,r=bal>0?n/bal*100:0;months.push({k:k,net:n,r:r,has:net.has(k),start:bal});bal+=n;
+mo++;if(mo>12){mo=1;y++;}}
+return{months:months,end:bal};
+}
+function renditeCard(mAll){
+const MR=monthlyReturns();
+const head='<div class="sechead"><span class="sec">Rendite</span><span class="sec hm">auf Startkapital '+usd(SB(),0)+'</span></div>';
+if(SB()<=0)return '<div class="card" style="margin-top:10px">'+head+'<div class="sm muted" style="padding:10px 0">Trag in den Einstellungen dein Startkapital ein, dann siehst du hier deine Rendite.</div></div>';
+if(!MR)return '<div class="card" style="margin-top:10px">'+head+'<div class="sm muted" style="padding:10px 0">Noch keine Trades – sobald du tradest, siehst du hier deine Monatsrenditen.</div></div>';
+const tot=totalReturn(mAll.net),ms=MR.months,act=ms.filter(x=>x.has);
+const avg=ms.length?ms.reduce((s,x)=>s+x.r,0)/ms.length:0;
+const best=act.slice().sort((a,b)=>b.r-a.r)[0],worst=act.slice().sort((a,b)=>a.r-b.r)[0];
+const mName=k=>new Date(+k.slice(0,4),+k.slice(5,7)-1,1).toLocaleDateString("de-DE",{month:"short",year:"2-digit"}).replace(".","");
+const col=v=>v>=0?"var(--green)":"var(--red)";
+const top='<div class="rtop">'+
+'<div><div class="sec">Gesamtrendite</div><div class="big mono" style="margin-top:6px;color:'+col(tot)+'">'+pct(tot)+'</div>'+
+'<div class="s mono">'+usd(SB(),0)+' → '+usd(SB()+mAll.net,0)+'</div></div>'+
+'<div><div class="sec">Ø pro Monat</div><div class="v mono" style="color:'+col(avg)+'">'+pct(avg)+'</div><div class="s">'+ms.length+' Monat'+(ms.length>1?'e':'')+'</div></div>'+
+'<div><div class="sec">Bester Monat</div><div class="v mono" style="color:'+col(best.r)+'">'+pct(best.r)+'</div><div class="s">'+mName(best.k)+' · '+sgn(best.net,0)+'</div></div>'+
+'<div><div class="sec">Schwächster Monat</div><div class="v mono" style="color:'+col(worst.r)+'">'+pct(worst.r)+'</div><div class="s">'+mName(worst.k)+' · '+sgn(worst.net,0)+'</div></div></div>';
+const maxAbs=Math.max.apply(null,act.map(x=>Math.abs(x.r)).concat([0.0001]));
+const byYear=new Map();ms.forEach(x=>{const y=x.k.slice(0,4);if(!byYear.has(y))byYear.set(y,[]);byYear.get(y).push(x);});
+const MON=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+const years=Array.from(byYear.keys()).sort().reverse().map(function(y){
+const list=byYear.get(y),map=new Map(list.map(x=>[x.k,x]));
+const yr=(list.reduce((f,x)=>f*(1+x.r/100),1)-1)*100,ynet=list.reduce((s,x)=>s+x.net,0);
+const cells=MON.map(function(nm,i){const x=map.get(y+"-"+String(i+1).padStart(2,"0"));
+if(!x)return '<div class="rcell na"><b>'+nm+'</b><span class="mono muted">–</span></div>';
+if(!x.has)return '<div class="rcell"><b>'+nm+'</b><span class="mono muted">0.00%</span></div>';
+const a=(.07+Math.min(Math.abs(x.r)/maxAbs,1)*.25).toFixed(2),rgb=x.r>=0?"var(--greenrgb)":"var(--redrgb)";
+return '<div class="rcell" title="'+sgn(x.net,0)+'" style="background:rgba('+rgb+','+a+');border-color:rgba('+rgb+',.18)"><b>'+nm+'</b>'+
+'<span class="mono" style="color:'+col(x.r)+'">'+pct(x.r,Math.abs(x.r)>=10?1:2)+'</span></div>';}).join("");
+return '<div class="ryear"><div class="yh"><span class="sec" style="color:var(--text)">'+y+'</span>'+
+'<span class="mono sm"><span class="muted">'+sgn(ynet,0)+'</span> · <span style="color:'+col(yr)+'">'+pct(yr)+'</span></span></div>'+
+'<div class="rgrid">'+cells+'</div></div>';}).join("");
+return '<div class="card" style="margin-top:10px">'+head+top+'<div class="sec" style="margin-top:4px">Monatsrenditen</div>'+years+
+'<div class="sec" style="margin-top:10px;text-align:right;text-transform:none;letter-spacing:.06em">Bezogen auf den Kontostand am Monatsanfang</div></div>';
+}
 function groupStats(trades,keyFn){
 const map=new Map();
 trades.forEach(t=>{const k=keyFn(t)||"—";if(!map.has(k))map.set(k,[]);map.get(k).push(t);});
@@ -637,6 +717,7 @@ function tickerItems(m){
 const it=[];
 it.push(["Netto-Gewinn",usd(m.net,0),m.net>=0?"var(--green)":"var(--red)"]);
 it.push([S.acct==="demo"?"Demo-Kontostand":"Kontostand",usd(SB()+m.net,0),null]);
+const tr=totalReturn(m.net);if(tr!=null&&m.t.length)it.push(["Rendite gesamt",pct(tr),tr>=0?"var(--green)":"var(--red)"]);
 if(m.t.length){
 it.push(["Trefferquote",m.winRate.toFixed(1)+" %",null]);
 it.push(["Profit-Faktor",m.pf>=99?"∞":m.pf.toFixed(2),m.pf>=1.5?"var(--green)":null]);
@@ -729,7 +810,7 @@ const td=todayISO();
 const todayNet=TR().filter(t=>t.date===td).reduce((s,t)=>s+t.pnl,0);
 const doc=TR().filter(t=>t.why&&t.why!==NOTE_FALLBACK).length;
 const pos=m.net>=0, avg=m.t.length?m.net/m.t.length:0;
-const kpi=(k,v,c,s)=>'<div class="card kpi"><div class="sec">'+k+'</div><div class="v mono" style="color:'+(c||"var(--text)")+'">'+v+'</div><div class="s mono">'+s+'</div></div>';
+const kpi=(k,v,c,s,pill)=>'<div class="card kpi"><div class="khead"><span class="sec">'+k+'</span>'+(pill||"")+'</div><div class="v mono" style="color:'+(c||"var(--text)")+'">'+v+'</div><div class="s mono">'+s+'</div></div>';
 const sess='<div class="card">'+
 '<div class="sessrow" style="align-items:center;margin-bottom:12px"><span class="sec">Session</span>'+
 '<span style="display:flex;gap:10px;align-items:center"><span class="sec">'+new Date().toLocaleDateString("de-DE",{day:"numeric",month:"short"})+'</span>'+
@@ -747,12 +828,12 @@ RANGES.map(r=>'<button data-action="range" data-v="'+r[0]+'" class="'+(S.range==
 '<button class="btn tiny" data-action="perfcard">Performance-Card</button></div>'+
 (S.range==="custom"?'<div class="grid g2" style="margin-top:8px"><input type="date" data-field="from" value="'+esc(S.from)+'"><input type="date" data-field="to" value="'+esc(S.to)+'"></div>':"");
 const kpis='<div class="kgrid">'+
-kpi("Netto-P&amp;L",sgn(m.net),pos?"var(--green)":"var(--red)",m.t.length+" Trades · Ø "+sgn(avg,0)+" / Trade")+
+kpi("Netto-P&amp;L",sgn(m.net),pos?"var(--green)":"var(--red)",m.t.length+" Trades · Ø "+sgn(avg,0)+" / Trade",m.t.length?rpill(rangeReturn(m.net)):"")+
 kpi("Trefferquote",m.winRate.toFixed(2)+"%",null,m.nw+" Gewinner · "+m.nl+" Verlierer")+
 kpi("Profit-Faktor",m.pf>=99?"∞":m.pf.toFixed(2),m.pf>=1.5?"var(--green)":null,"Gewinn "+usd(m.gp,0)+" · Verlust "+usd(m.gl,0))+
 '<div class="card kpi ringk">'+ring(m.adherence)+'<div><div class="sec">Regeltreue</div><div class="s mono" style="margin-top:6px">'+m.planN+' von '+m.t.length+' am Plan</div></div></div></div>';
 const bottom='<div class="grid gbot">'+
-'<div class="card"><div class="sechead"><span class="sec">Kumulierter P&amp;L</span><span class="mono sm" style="color:'+(pos?"var(--green)":"var(--red)")+'">'+sgn(m.net)+'</span></div>'+areaChart(m.curve,210,"eq")+'</div>'+
+'<div class="card"><div class="sechead"><span class="sec">Kumulierter P&amp;L</span><span class="mono sm" style="color:'+(pos?"var(--green)":"var(--red)")+'">'+sgn(m.net)+(m.t.length&&rangeReturn(m.net)!=null?' · '+pct(rangeReturn(m.net)):'')+'</span></div>'+areaChart(m.curve,210,"eq")+'</div>'+
 '<div class="card"><div class="sechead"><span class="sec">Strategie-Performance</span><span class="sec hm">'+esc(rangeLabel())+'</span></div>'+stratTable(m)+'</div></div>';
 const last='<div class="card" style="margin-top:10px"><div class="sechead"><span class="sec">Letzte Trades</span>'+
 '<button class="btn tiny" data-action="view" data-v="trades">Alle</button></div>'+
@@ -761,7 +842,7 @@ const last='<div class="card" style="margin-top:10px"><div class="sechead"><span
 '<span class="sm muted">'+esc(t.session)+'</span>'+
 '<span class="sm mono" style="color:'+(t.pnl>=0?"var(--green)":"var(--red)")+'">'+usd(t.pnl,0)+'</span></div>').join("")
 ||'<div class="sm muted" style="padding:10px 0">Noch keine Trades. Tipp auf „+ Trade".</div>')+'</div>';
-return '<div id="live-card">'+liveHTML()+'</div>'+sess+renderTicker(mAll)+rng+kpis+calendarCard(mAll)+bottom+last;
+return '<div id="live-card">'+liveHTML()+'</div>'+sess+renderTicker(mAll)+rng+kpis+calendarCard(mAll)+renditeCard(mAll)+bottom+last;
 }
 function tradeCard(t){
 const up=t.pnl>=0,st=stratOf(t.model),no=!t.model||t.model==="Kein Modell",hasWhy=t.why&&t.why!==NOTE_FALLBACK;
@@ -944,7 +1025,7 @@ const m=metrics(TR().filter(inRange));
 const st=(k,v)=>'<div><div class="sec">'+k+'</div><div class="mono" style="font-size:15px;margin-top:4px">'+v+'</div></div>';
 showModal('<div class="perf"><div class="sec">Performance'+(S.acct==="demo"?' · Demo':'')+' · '+esc(rangeLabel())+'</div>'+
 '<div class="hello2" style="margin:10px 0 2px;font-size:22px"><span class="serif">'+esc(S.name)+'</span></div>'+
-'<div class="mono" style="font-size:34px;letter-spacing:-.02em;margin:6px 0 14px;color:'+(m.net>=0?"var(--green)":"var(--red)")+'">'+sgn(m.net)+'</div>'+
+'<div class="mono" style="font-size:34px;letter-spacing:-.02em;margin:6px 0 14px;color:'+(m.net>=0?"var(--green)":"var(--red)")+'">'+sgn(m.net)+(m.t.length&&rangeReturn(m.net)!=null?' <span style="font-size:18px">'+pct(rangeReturn(m.net))+'</span>':'')+'</div>'+
 '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px">'+
 st("Trades",m.t.length)+st("Quote",m.winRate.toFixed(0)+"%")+st("PF",m.pf>=99?"∞":m.pf.toFixed(2))+st("Regeltreue",m.adherence.toFixed(0)+"%")+'</div>'+
 areaChart(m.curve,110,"eqp")+
