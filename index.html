@@ -367,6 +367,7 @@ let draft=null, tickerIdx=0, tickerTimer=null;
 function load(){
 try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);
 S.trades=s.trades||[];S.startBalance=s.startBalance??600000;S.name=s.name||"Myron";S.theme=s.theme||"auto";S.notes=s.notes||{};S.updatedAt=s.updatedAt||0;}}catch(e){}
+fixDemoSign();
 try{S.acct=localStorage.getItem("fundedbook:acct")==="demo"?"demo":"live";}catch(e){}
 try{localStorage.removeItem("fundedbook:sync");localStorage.removeItem("fundedbook:shotq");}catch(e){}
 }
@@ -376,6 +377,10 @@ try{localStorage.setItem(KEY,JSON.stringify({trades:S.trades,startBalance:S.star
 }
 /* Demo-P&L-Regel (global, wird im Formular und beim Speichern gebraucht) */
 function demoRisk(){return Math.round((Number(S.notes._demoBal)||10000)*0.005);}
+function fixDemoSign(){(S.trades||[]).forEach(function(t){
+if(!t.demo||t.open||t.r==null||!(t.date>="2026-12-08")||t.pnlRaw==null)return;
+if(t.pnlRaw<0&&t.r>0)t.r=-1;else if(t.pnlRaw>0&&t.r<0)t.r=Math.abs(t.r);else return;
+t.pnl=Math.round(t.r*demoRisk()*100)/100;});}
 function isDemoDraft(d){return d&&(d.demo||(!d._edit&&S.acct==="demo"));}
 function applyTheme(){
 const light=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches;
@@ -958,8 +963,8 @@ return '<button data-action="openState" data-v="'+o[0]+'" class="'+(on?"on":"")+
 '<div class="field"><div class="lbl">Take-Profit</div><input class="mono" type="number" inputmode="decimal" data-field="tp" value="'+esc(d.tp||"")+'" placeholder="4022,5"></div>'+
 '<div class="field"><div class="lbl">&nbsp;</div><div class="sm muted" style="line-height:1.5">Ergebnis trägst du ein, wenn der Trade zu ist – auf dem Dashboard auf „Schließen“ tippen.</div></div>'
 :
-'<div class="field"><div class="lbl">Gewinn / Verlust in $</div><input class="mono" type="number" inputmode="decimal" data-field="pnl" value="'+d.pnl+'" placeholder="1250"></div>'+
-'<div class="field"><div class="lbl">R-Multiple'+(isDemoDraft(d)?' · Demo: P&amp;L = R × '+demoRisk():'')+'</div><input class="mono" type="number" step="0.1" inputmode="decimal" data-field="r" value="'+d.r+'" placeholder="1"></div>')+
+'<div class="field"><div class="lbl">Gewinn / Verlust in $</div><input class="mono" type="text" inputmode="text" data-field="pnl" value="'+d.pnl+'" placeholder="1250"></div>'+
+'<div class="field"><div class="lbl">R-Multiple'+(isDemoDraft(d)?' · Demo: P&amp;L = R × '+demoRisk():'')+'</div><input class="mono" type="text" inputmode="text" data-field="r" value="'+d.r+'" placeholder="1"></div>')+
 '<div class="field" style="grid-column:1/-1"><div class="lbl">Strategie</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+stratChips(d.model,"set")+'</div></div>'+
 '<div class="field"><div class="lbl">Ausführungs-Note</div><div class="seg">'+
 GRADES.map(g=>'<button data-action="set" data-k="grade" data-v="'+g+'" class="mono '+(d.grade===g?"on":"")+'" style="'+
@@ -1134,7 +1139,7 @@ else if(a==="saveTrade"){
 const shots=draft.shots.slice(),orig=draft._orig||[],ed=draft._edit;
 shots.filter(id=>orig.indexOf(id)<0).forEach(function(id){IDB.set(id,SHOTS[id]).catch(function(){alert("Screenshot konnte nicht gespeichert werden.");});});
 const obj=Object.assign({},draft,{id:ed||Date.now(),plan:draft.plan!==false,shots:shots,
-pnl:Number(draft.pnl),r:draft.r===""?null:Number(draft.r),
+pnl:Number(String(draft.pnl).replace(",",".")),r:draft.r===""?null:Number(String(draft.r).replace(",",".")),
 model:draft.model||"Kein Modell",why:draft.why||NOTE_FALLBACK});
 delete obj._edit;delete obj._orig;delete obj.bgNew;
 if(draft.open){obj.open=true;obj.pnl=0;obj.r=null;obj.entry=num(draft.entry)||null;obj.sl=num(draft.sl)||null;obj.tp=num(draft.tp)||null;
@@ -1239,7 +1244,7 @@ deleteShots=function(ids){_del(ids);if(SY.user&&ids&&ids.length)sb.from('shots')
 
 function local(){return{trades:S.trades,startBalance:S.startBalance,name:S.name,notes:S.notes};}
 function apply(d,ts){
-S.trades=d.trades||[];if(d.startBalance!=null)S.startBalance=d.startBalance;if(d.name)S.name=d.name;S.notes=d.notes||{};
+S.trades=d.trades||[];if(d.startBalance!=null)S.startBalance=d.startBalance;if(d.name)S.name=d.name;S.notes=d.notes||{};fixDemoSign();
 S.updatedAt=ts;_save(false);
 if(S.view!=='new'&&document.getElementById('modal').hidden){render();startTicker();}
 }
